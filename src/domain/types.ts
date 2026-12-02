@@ -114,6 +114,7 @@ export type Block =
   | { type: 'heading'; text: string }
   | { type: 'text'; text: string; muted?: boolean }
   | { type: 'keyValue'; rows: { label: string; value: string; totalOf?: string[]; fromField?: string; fallbackWhenBlank?: boolean }[] }
+  | { type: 'roomCard'; title: string; description: string; goto?: string; schedule: ListRowSpec[] }
   | { type: 'listGroup'; label?: string; rows: ListRowSpec[] }
   | {
       type: 'field';

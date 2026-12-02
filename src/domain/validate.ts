@@ -20,6 +20,7 @@ const BLOCK_TYPES = new Set([
   'text',
   'keyValue',
   'listGroup',
+  'roomCard',
   'field',
   'tabs',
   'stepper',
@@ -188,6 +189,10 @@ function blockRefs(block: Block): { gotos: string[]; icons: string[] } {
     case 'empty':
       icon(block.icon);
       goto(block.goto);
+      break;
+    case 'roomCard':
+      goto(block.goto);
+      block.schedule.forEach(row => goto(row.goto));
       break;
     case 'listGroup':
       block.rows.forEach((row) => {

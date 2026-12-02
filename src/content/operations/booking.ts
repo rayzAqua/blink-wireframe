@@ -1,5 +1,5 @@
 import type { Flow } from '../../domain/types.ts';
-import { actions, alert, branch, data, field, platforms, rows, screen } from './layout.ts';
+import { actions, alert, branch, data, field, p201Schedule, platforms, roomCard, rows, screen } from './layout.ts';
 
 const summary = data(['Cơ sở', branch], ['Phòng', 'P.201 · Tầng 2'], ['Khách', 'Minh Anh · 6 khách'], ['Dự kiến', '19:00–23:00']);
 const slot = data(['Giờ ra dự kiến', '23:00'], ['Giữ phòng đến', '23:15']);
@@ -15,11 +15,12 @@ export const bookingFlows: Flow[] = [{
   actors: ['Booking', 'TableHost', 'Quản lý', 'Khách'],
   environments: [...platforms, 'WEB_PUBLIC'],
   screens: [
-    screen({ id: 'BK-01', title: 'Lịch phòng và đơn đặt', entryPoint: 'Cơ sở → Lịch phòng', visibleData: ['Lịch ba ngày', 'Phòng, giờ vào/ra, khách và trạng thái'], primaryAction: 'Mở đơn', nextScreen: order },
+    screen({ id: 'BK-01', title: 'Lịch phòng và đơn đặt', entryPoint: 'Cơ sở → Lịch phòng', visibleData: ['Lịch ba ngày', 'Phòng, giờ vào/ra, khách và trạng thái'], primaryAction: 'Xem lịch qua số lượt trên thẻ phòng', nextScreen: active },
       field('Ngày', '02/12/2026'), field('Tìm khách hoặc mã đơn'),
-      alert('P.201 quá giờ 20 phút, có nguy cơ trùng đơn 19:00. Giờ trống tiếp theo chưa chắc chắn.'),
-      rows(['P.201 · Đang sử dụng', 'BBN-184 · 18:00–19:00 · Phòng được giữ đến 19:15', active], ['P.201 · BBN-184', '19:00–23:00 · Đã xác nhận', order], ['P.203', 'Trống', 'BK-08'], ['P.204', 'Trống · Chưa có bảng giá', 'BK-25']),
-      actions(['Tạo đơn Booking', 'BK-02'], ['Tạo đơn Hotline', 'BK-12'], ['Cấu hình', 'BK-15'], ['Lịch P.201', 'room-upcoming-bookings/RUB-01'])),
+      roomCard('P.201 · Tầng 2', 'Đang sử dụng · Kế tiếp lúc 23:30', active, p201Schedule(active)),
+      roomCard('P.203', 'Trống', 'BK-08', []),
+      roomCard('P.204', 'Trống · Chưa có bảng giá', 'BK-25', []),
+      actions(['Tạo đơn Booking', 'BK-02'], ['Tạo đơn Hotline', 'BK-12'], ['Cấu hình', 'BK-15'])),
     screen({ id: 'BK-02', title: 'Tạo đơn Booking', entryPoint: 'Lịch phòng → Tạo đơn', visibleData: ['Khung đặt đến hết ngày thứ ba', 'Phòng trống và sức chứa'], primaryAction: 'Tạo đơn', nextScreen: 'BK-03', errorsOrOutcomes: ['Phòng vừa có người đặt. Giữ form để đổi giờ hoặc phòng.'] },
       field('Ngày vào', '02/12/2026'), field('Giờ vào dự kiến', '19:00'), field('Thời lượng (30–720 phút)', '240'), slot,
       field('Phòng trống', 'P.201 · 8 khách', ['P.201 · 8 khách', 'P.202 · 12 khách']),
@@ -48,7 +49,7 @@ export const bookingFlows: Flow[] = [{
       summary, alert('Thao tác này ghi lại giờ mở phòng thực tế và không thể hoàn tác.'),
       actions(['Mở phòng', active], ['Phòng còn khách', 'BK-18'], ['Quay lại', order])),
     screen({ id: 'BK-10', title: 'Phòng đang sử dụng', entryPoint: 'Sau khi mở phòng hoặc mở đơn đang sử dụng', visibleData: ['Giờ mở phòng thực tế và người mở', 'Giờ ra dự kiến và giới hạn giữ'], primaryAction: 'Chuyển phòng', nextScreen: 'BK-11' },
-      summary, data(['Mở lúc', '19:02 · Mai An'], ['Phòng được giữ đến', '23:15']),
+      summary, data(['Mã đơn', 'BBN-184'], ['Mở lúc', '19:02 · Mai An'], ['Phòng được giữ đến', '23:15']),
       rows(['Lịch sử chơi theo phòng', 'Phòng, giờ vào/ra và thời lượng', 'booking-room-usage/BRU-01'], ['Món đã gọi', 'Xem theo quyền tại cơ sở', 'restaurant-orders/FOD-01']),
       actions(['Chuyển phòng', 'BK-11'], ['Kết thúc phòng · Quản lý', 'BK-19'])),
     screen({ id: 'BK-11', title: 'Chuyển phòng', actor: 'TableHost được phân công hoặc quản lý', entryPoint: 'Chi tiết đơn → Chuyển phòng', visibleData: ['Đơn đang chuyển, phòng hiện tại', 'Phòng trống và sức chứa'], primaryAction: 'Xác nhận chuyển', nextScreen: 'BK-29', errorsOrOutcomes: ['Phòng đích vừa có đơn khác: giữ phần đã nhập và chọn lại.'] },
@@ -180,8 +181,8 @@ export const bookingFlows: Flow[] = [{
   actors: ['Nhân sự có quyền xem', 'Thu ngân đang trực'], environments: platforms,
   screens: [
     screen({ id: 'RUB-01', title: 'Lịch phòng P.201', entryPoint: 'Bảng phòng → số lượt giữ chỗ', visibleData: ['Trạng thái theo thời điểm xem, đơn hiện tại và kế tiếp', 'Lịch theo giờ vào, chỉ mở dòng được phép'], primaryAction: 'Mở đơn được phép', nextScreen: 'booking/BK-10' },
-      { type: 'hero', title: 'P.201 · Tầng 2', status: 'Đang sử dụng', lines: ['Xem lúc 19:20 · 3 lượt giữ chỗ', 'Kế tiếp lúc 20:00'] },
-      rows(['18:00–19:00 · Đang sử dụng', 'BBN-184 · Quá giờ 20 phút', 'booking/BK-10'], ['20:00–22:00 · Đã xác nhận', 'Chỉ xem khung giờ'], ['22:30–23:30 · Chờ xác nhận', 'Chỉ xem khung giờ']),
+      { type: 'hero', title: 'P.201 · Tầng 2', status: 'Đang sử dụng', lines: ['Xem lúc 19:20 · 3 lượt giữ chỗ', 'Kế tiếp lúc 23:30'] },
+      rows(...p201Schedule('booking/BK-10')),
       actions(['Tải lại phòng', 'RUB-01'], ['Lỗi tải lịch P.201', 'RUB-03'], ['Xem phòng trống', 'RUB-02'], ['Phòng trống ở hiện tại có đơn sau', 'RUB-04'], ['Về bảng phòng', 'booking/BK-01'])),
     screen({ id: 'RUB-02', title: 'Lịch phòng P.203', entryPoint: 'Bảng phòng → lịch phòng trống', visibleData: ['Không có lượt còn giữ chỗ'], primaryAction: 'Tạo đơn', nextScreen: 'booking/BK-02' },
       { type: 'empty', title: 'Không có đơn còn giữ chỗ', text: 'P.203 · Trống lúc 19:20' }, actions(['Tạo đơn', 'booking/BK-02'], ['Về bảng phòng', 'booking/BK-01'])),

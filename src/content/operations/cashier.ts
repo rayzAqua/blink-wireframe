@@ -1,5 +1,5 @@
 import type { Flow } from '../../domain/types.ts';
-import { actions, alert, branch, data, field, platforms, rows, screen } from './layout.ts';
+import { actions, alert, branch, data, field, p201Schedule, platforms, roomCard, rows, screen } from './layout.ts';
 
 const pwa = 'REACT_PWA';
 const workspace = 'cashier-operations/COP-02';
@@ -98,7 +98,11 @@ export const cashierFlows: Flow[] = [{
     screen({ id: 'COP-01', title: 'Vào ca Thu ngân', actor: 'Nhân sự đủ điều kiện trực', entryPoint: 'Thiết bị chưa có người trực', visibleData: ['Owner và nhân sự đang hoạt động đủ điều kiện'], primaryAction: 'Xác thực vào ca', nextScreen: 'COP-02', errorsOrOutcomes: ['Sai mật khẩu: giữ người đã chọn và cho nhập lại.'] },
       data(['Cơ sở', branch]), field('Chọn nhân sự', 'Mai An · Booking', ['Mai An · Booking', 'Chủ cơ sở', 'Vân Lê · TableHost']), { type: 'field', kind: 'input', inputType: 'password', label: 'Mật khẩu tài khoản Blink', placeholder: 'Nhập mật khẩu' }, actions(['Xác thực vào ca', 'COP-02', { requiresFilled: ['Mật khẩu tài khoản Blink'] }])),
     screen({ id: 'COP-02', title: 'Bảng phòng Thu ngân', actor: terminal[0], entryPoint: 'Vào ca thành công', visibleData: ['Người trực, trạng thái phòng theo tầng, giá giờ', 'Số bill chờ chốt và thống kê theo quyền'], primaryAction: 'Xem hóa đơn chờ chốt', nextScreen: pendingBill },
-      context, rows(['P.201 · Tầng 2', 'Trống · 320.000 đ/giờ · Đã kết thúc BBN-184'], ['P.202 · Tầng 2', 'Trống · 420.000 đ/giờ · Đã kết thúc BBN-189'], ['P.203 · Tầng 2', 'Trống · 320.000 đ/giờ', 'COP-04'], ['P.204 · Tầng 2', 'Trống · Chưa có bảng giá', 'COP-36']),
+      context,
+      roomCard('P.201 · Tầng 2', 'Trống · 320.000 đ/giờ · Đã kết thúc BBN-184', undefined, []),
+      roomCard('P.202 · Tầng 2', 'Trống · 420.000 đ/giờ · Đã kết thúc BBN-189', undefined, []),
+      roomCard('P.203 · Tầng 2', 'Trống · 320.000 đ/giờ', 'COP-04', []),
+      roomCard('P.204 · Tầng 2', 'Trống · Chưa có bảng giá', 'COP-36', []),
       { type: 'alert', variant: 'info', title: '2 đơn chờ chốt giá', actionLabel: 'Xem hóa đơn', goto: pendingBill },
       actions(['Tạo đơn Hotline', 'COP-03'], ['Khách vãng lai', 'COP-04'], ['Bảng giá', 'COP-07'], ['Thống kê vận hành', 'COP-08'], ['Doanh thu', 'COP-21'], ['Đơn nhanh cần liên hệ', 'COP-23'], ['Thay người trực', 'COP-09'], ['Kết thúc lượt trực', 'COP-10'], ['Gián đoạn truy cập', 'COP-11'], ['Xem bảng phòng trước check-out', 'COP-65'])),
     screen({ id: 'COP-62', title: 'Bảng phòng sau khi chốt một bill', actor: terminal[0], entryPoint: 'Danh sách sau khi chốt BBN-184', visibleData: ['P.201 và P.202 đã được giải phóng khi check-out, còn một bill'], primaryAction: 'Xem bill còn chờ', nextScreen: 'bill-settlement/BIL-05' },
@@ -139,7 +143,7 @@ export const cashierFlows: Flow[] = [{
       alert('Check-out giải phóng phòng và tạo bill chờ chốt. Nếu còn món chờ, xử lý trước trừ trường hợp kết nối Max360 và quyền lợi gói vẫn hiệu lực.'),
       actions(['Xác nhận kết thúc', 'bill-settlement/BIL-02'], ['Có món chờ và mất kết nối hoặc quyền lợi Max360', 'COP-44'], ['Về đơn', 'COP-06'])),
     screen({ id: 'COP-13', title: 'Lịch phòng trên terminal', actor: terminal[0], entryPoint: 'Bảng phòng → Chọn số lượt của P.201', visibleData: ['Lịch phân trang đúng phòng và trạng thái từng lượt'], primaryAction: 'Xem đơn đang dùng', nextScreen: 'COP-06' },
-      context, rows(['18:00–19:00 · Đang sử dụng', 'BBN-184 · Quá giờ 20 phút', 'COP-06'], ['20:00–22:00 · Đã xác nhận', 'Chỉ xem khung giờ'], ['22:30–23:30 · Chờ xác nhận', 'Chỉ xem khung giờ']),
+      context, rows(...p201Schedule('COP-06')),
       actions(['Tải lại phòng', 'COP-13'], ['Về bảng phòng trước check-out', 'COP-65'])),
     screen({ id: 'COP-14', title: 'Sửa hoặc đổi lịch Hotline', actor: terminal[0], entryPoint: 'Đơn Hotline → Sửa hoặc đổi lịch', visibleData: ['Tên khách, thời gian và phòng mới'], primaryAction: 'Lưu và kiểm tra lịch', nextScreen: 'COP-42', errorsOrOutcomes: ['Trùng lịch: giữ form. Nếu người khác đã sửa: tải dữ liệu mới rồi xác nhận lại.'] },
       context, field('Tên khách', 'Minh Anh'), field('Giờ đến dự kiến', '19:30'), field('Phòng', 'P.202'), field('Thời lượng', '240 phút'), actions(['Lưu và kiểm tra lịch', 'COP-42', { ...keepReschedule, requiresFilled: rescheduleFields }], ['Quay lại', 'COP-05'])),
@@ -271,7 +275,11 @@ export const cashierFlows: Flow[] = [{
       context, savedSchedule, alert('Check-out giải phóng phòng và tạo bill chờ chốt. Kịch bản này không có món chờ.', 'info'),
       actions(['Xác nhận kết thúc', 'bill-settlement/BIL-24', keepReschedule], ['Về đơn đang sử dụng', 'COP-51', keepReschedule])),
     screen({ id: 'COP-65', title: 'Bảng phòng trước check-out', actor: terminal[0], entryPoint: 'Mẫu lịch trước khi hai đơn kết thúc', visibleData: ['P.201 đang sử dụng và P.202 đã đặt, chưa tới thời điểm phát sinh hai bill'], primaryAction: 'Mở chi tiết đơn', nextScreen: 'COP-05' },
-      context, rows(['P.201 · Tầng 2', 'Đang sử dụng · 320.000 đ/giờ · 3 lượt giữ chỗ', 'COP-13'], ['P.202 · Tầng 2', 'Đã đặt · 420.000 đ/giờ', 'COP-05']),
+      context,
+      roomCard('P.201 · Tầng 2', 'Đang sử dụng · 320.000 đ/giờ · Kế tiếp lúc 23:30', 'COP-06', p201Schedule('COP-06')),
+      roomCard('P.202 · Tầng 2', 'Đã đặt · 420.000 đ/giờ', 'COP-05', [
+        ['19:00–23:00 · Đã xác nhận', 'BBN-189 · Hotline', 'COP-05'],
+      ]),
       actions(['Xem mẫu sau check-out', 'COP-02'])),
     screen({ id: 'COP-52', title: 'Có thể kết thúc đơn', actor: terminal[0], entryPoint: 'Gỡ dòng món chờ cuối cùng và mở lại check-out', visibleData: ['Cùng đơn và trạng thái đã xử lý món chờ'], primaryAction: 'Xác nhận kết thúc', nextScreen: 'bill-settlement/BIL-02' },
       context, detail, data(['Mở', '19:02'], ['Kết thúc', '22:30'], ['Món đang chờ', '0']),

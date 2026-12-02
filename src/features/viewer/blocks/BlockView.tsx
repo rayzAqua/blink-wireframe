@@ -24,6 +24,7 @@ import {
 } from '../../../shared/ui';
 import type { Block, ButtonSpec, Screen } from '../../../domain/types';
 import { actionDisabled, totalVnd } from '../../../domain/preview-actions';
+import { RoomScheduleCard } from './RoomScheduleCard';
 import { renderIcon } from './icons';
 
 export interface BlockContext {
@@ -263,6 +264,8 @@ export function BlockView({
           </CardBody>
         </Card>
       );
+    case 'roomCard':
+      return <RoomScheduleCard card={block} onNavigate={ctx.go} />;
     case 'listGroup':
       return (
         <ListGroup label={block.label}>

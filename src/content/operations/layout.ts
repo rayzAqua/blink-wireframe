@@ -27,6 +27,21 @@ export function field(label: string, value = '', options?: string[]): Block {
   return { type: 'field', label, value, kind: options ? 'select' : 'input', options };
 }
 
+export function p201Schedule(target: string): [string, string, string?][] {
+  return [
+    ['19:00–23:00 · Đang sử dụng', 'BBN-184 · Minh Anh', target],
+    ['23:30–01:30 · Đã xác nhận', 'Chỉ xem khung giờ'],
+    ['02:00–03:00 · Chờ xác nhận', 'Chỉ xem khung giờ'],
+  ];
+}
+
+export function roomCard(title: string, description: string, goto: string | undefined, schedule: [string, string, string?][]): Block {
+  return {
+    type: 'roomCard', title, description, goto,
+    schedule: schedule.map(([title, description, goto]) => ({ title, description, goto })),
+  };
+}
+
 export function alert(text: string, variant: 'warning' | 'danger' | 'info' = 'warning'): Block {
   return { type: 'alert', variant, text };
 }
