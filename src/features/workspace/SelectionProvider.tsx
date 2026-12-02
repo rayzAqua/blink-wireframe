@@ -19,6 +19,8 @@ export const SelectionProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const first = CATALOG[0];
   const [flowId, setFlowId] = useState<string | undefined>(first?.id);
   const [screenId, setScreenId] = useState<string | undefined>(first?.screens[0]?.id);
+  const [previewFields, setPreviewFields] = useState<Record<string, string>>({});
+  const [history, setHistory] = useState<{ flowId: string; screenId: string; fields: Record<string, string> }[]>([]);
   const [manualDevice, setManualDevice] = useState<DeviceType>('mobile');
   const [isAutoDevice, setIsAutoDevice] = useState<boolean>(true);
 
@@ -37,23 +39,43 @@ export const SelectionProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
   const value = useMemo<SelectionValue | undefined>(() => {
     if (!activeFlow || !activeScreen) return undefined;
-    const autoDevice: DeviceType = ENVIRONMENTS[activeScreen.environment].deviceKind;
+    // A cashier terminal runs in a desktop or tablet browser, including sign-in.
+    const autoDevice: DeviceType = activeFlow.role === 'cashier'
+      ? 'admin'
+      : ENVIRONMENTS[activeScreen.environment].deviceKind;
+    const navigate = (targetFlowId: string, targetId: string, fields: Record<string, string> = {}) => {
+      if (activeFlow.id === targetFlowId && activeScreen.id === targetId) return;
+      setHistory(previous => [...previous, { flowId: activeFlow.id, screenId: activeScreen.id, fields: previewFields }]);
+      setPreviewFields(fields);
+      setFlowId(targetFlowId);
+      setScreenId(targetId);
+    };
+    const previous = history.at(-1);
     return {
       flows: CATALOG,
       activeFlow,
       activeScreen,
-      selectFlow: (id, targetScreenId) => {
+      previewFields,
+      selectFlow: (id, targetScreenId, fields) => {
         const flow = CATALOG.find((f) => f.id === id);
         if (!flow) return;
-        const target = flow.screens.find((s) => s.id === targetScreenId);
-        setFlowId(flow.id);
-        setScreenId((target ?? flow.screens[0])?.id);
-        if (target && window.innerWidth < SIDEBAR_BREAKPOINT) setIsSidebarOpen(false);
+        const target = targetScreenId ? flow.screens.find((s) => s.id === targetScreenId) : flow.screens[0];
+        if (!target) return;
+        navigate(flow.id, target.id, fields);
+        if (targetScreenId && window.innerWidth < SIDEBAR_BREAKPOINT) setIsSidebarOpen(false);
       },
-      selectScreen: (id) => {
+      selectScreen: (id, fields) => {
         if (!activeFlow.screens.some((s) => s.id === id)) return;
-        setScreenId(id);
+        navigate(activeFlow.id, id, fields);
         if (window.innerWidth < SIDEBAR_BREAKPOINT) setIsSidebarOpen(false);
+      },
+      canGoBack: Boolean(previous),
+      goBack: () => {
+        if (!previous) return;
+        setPreviewFields(previous.fields);
+        setFlowId(previous.flowId);
+        setScreenId(previous.screenId);
+        setHistory(current => current.slice(0, -1));
       },
       deviceType: isAutoDevice ? autoDevice : manualDevice,
       setDeviceType: (device) => {
@@ -63,7 +85,7 @@ export const SelectionProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       isAutoDevice,
       setIsAutoDevice,
     };
-  }, [activeFlow, activeScreen, isAutoDevice, manualDevice, setIsSidebarOpen]);
+  }, [activeFlow, activeScreen, history, previewFields, isAutoDevice, manualDevice, setIsSidebarOpen]);
 
   if (!value) {
     return <p className="empty-catalog">Chưa có wireframe nào trong danh mục.</p>;

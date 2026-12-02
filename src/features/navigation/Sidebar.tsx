@@ -1,8 +1,12 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import {
   Search,
   Building2,
   ShieldCheck,
+  Users,
+  Handshake,
+  UserRound,
+  Receipt,
   ChevronRight,
   FolderTree,
   FoldVertical,
@@ -58,14 +62,19 @@ export const Sidebar: React.FC = () => {
   );
   const [isAllExpanded, setIsAllExpanded] = useState<boolean>(false);
 
-  // Sync open states when activeFlow changes
-  useEffect(() => {
+  const [previousFlowId, setPreviousFlowId] = useState(activeFlow.id);
+  if (previousFlowId !== activeFlow.id) {
+    setPreviousFlowId(activeFlow.id);
     setOpenGroupKey(activeFlow.role);
     setOpenInitiativeId(activeFlow.id);
-  }, [activeFlow.id, activeFlow.role]);
+  }
 
   const ROLE_ICONS: Record<RoleId, React.ReactNode> = {
     "karaoke-owner": <Building2 size={14} />,
+    "blink-staff": <Users size={14} />,
+    collaborator: <Handshake size={14} />,
+    "blink-common": <UserRound size={14} />,
+    cashier: <Receipt size={14} />,
     "blink-admin": <ShieldCheck size={14} />,
   };
 
@@ -281,7 +290,7 @@ export const Sidebar: React.FC = () => {
                           <div className="wireframe-sidebar__screens">
                             {init.screens.map((screen) => {
                               const isScreenActive =
-                                activeScreen.id === screen.id;
+                                isSelected && activeScreen.id === screen.id;
                               return (
                                 <button
                                   key={screen.id}

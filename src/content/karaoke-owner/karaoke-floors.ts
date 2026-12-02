@@ -294,5 +294,5 @@ export const karaokeFloors: Flow = {
   actors: ['Owner', 'Manager hoặc Vice Manager có quyền'],
   environments: ['FLUTTER_APP'],
   screens,
-  source: 'docs/wireframes/karaoke-owner/karaoke-floors.md',
+  source: 'docs/wireframes/blink/rooms-and-pricing/owner/business-floors.md',
 };

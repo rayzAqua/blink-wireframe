@@ -1,4 +1,4 @@
-import type { Flow, Screen } from '../../domain/types.ts';
+import type { Block, Flow, Screen } from '../../domain/types.ts';
 import { bar, buttons, inApp } from '../helpers.ts';
 
 const actor = 'Owner, Manager hoặc Vice Manager theo cấp bậc và quyền';
@@ -7,6 +7,14 @@ const profileTabs = (active: number) => ({
   type: 'tabs' as const,
   items: ['Hồ sơ công việc', 'Hồ sơ danh tính', 'Lịch sử làm việc'],
   active,
+  targets: ['STF-02', 'STF-04', 'STF-07'].map((target, index) => index === active ? undefined : target),
+});
+
+const staffTabs = (active: number): Block => ({
+  type: 'tabs',
+  items: ['Tất cả vị trí', 'Booking', 'Lễ tân'],
+  active,
+  targets: ['STF-01', 'STF-09', 'STF-10'].map((target, index) => index === active ? undefined : target),
 });
 
 const screens: Screen[] = [
@@ -42,11 +50,7 @@ const screens: Screen[] = [
         label: 'Tìm nhân sự',
         placeholder: 'Biệt danh hoặc mã nhân sự',
       },
-      {
-        type: 'tabs',
-        items: ['Tất cả vị trí', 'Booking', 'Lễ tân'],
-        active: 0,
-      },
+      staffTabs(0),
       {
         type: 'cardList',
         items: [
@@ -73,6 +77,40 @@ const screens: Screen[] = [
         variant: 'secondary',
         goto: 'karaoke-staff-onboarding/ONB-02',
       }),
+    ],
+  },
+  {
+    ...inApp(actor),
+    id: 'STF-09',
+    title: 'Nhân sự Booking',
+    entryPoint: 'Danh sách nhân sự → Booking',
+    objective: 'Lọc nhân sự có vị trí Booking.',
+    visibleData: ['Danh sách Booking và trạng thái làm việc'],
+    primaryAction: 'Xem hồ sơ An Booking → STF-02',
+    nextScreen: 'STF-02',
+    layout: [
+      bar('Nhân sự'),
+      staffTabs(1),
+      { type: 'cardList', items: [
+        { icon: 'user', title: 'An Booking · 01', subtitle: 'Booking · bắt đầu 12/09/2026', badge: 'Đang làm', tone: 'success', goto: 'STF-02' },
+      ] },
+    ],
+  },
+  {
+    ...inApp(actor),
+    id: 'STF-10',
+    title: 'Nhân sự Lễ tân',
+    entryPoint: 'Danh sách nhân sự → Lễ tân',
+    objective: 'Lọc nhân sự có vị trí Lễ tân.',
+    visibleData: ['Danh sách Lễ tân và trạng thái làm việc'],
+    primaryAction: 'Xem tất cả → STF-01',
+    nextScreen: 'STF-01',
+    layout: [
+      bar('Nhân sự'),
+      staffTabs(2),
+      { type: 'cardList', items: [
+        { icon: 'user', title: 'Bình Lễ tân · 02', subtitle: 'Lễ tân · bắt đầu 01/10/2026', badge: 'Tạm dừng', tone: 'warning' },
+      ] },
     ],
   },
   {
@@ -109,6 +147,7 @@ const screens: Screen[] = [
         type: 'listGroup',
         rows: [
           { icon: 'pencil', title: 'Sửa hồ sơ công việc', goto: 'STF-03' },
+          { icon: 'shield-check', title: 'Rà soát hồ sơ công việc', goto: 'staff-profile-moderation/MOD-01' },
           {
             icon: 'shield-check',
             title: 'Xem hồ sơ danh tính',
@@ -203,7 +242,7 @@ const screens: Screen[] = [
         placeholder: 'Bắt buộc với nhân sự đã nghỉ',
       },
       buttons(
-        { label: 'Mở dữ liệu', goto: 'STF-04' },
+        { label: 'Yêu cầu mở dữ liệu', requiresFilled: ['Lý do mở dữ liệu'], feedback: 'Bản xem trước đã ghi nhận yêu cầu. Dữ liệu mẫu vẫn được che.' },
         { label: 'Đóng', variant: 'secondary', goto: 'STF-02' },
       ),
     ],
@@ -372,5 +411,5 @@ export const karaokeStaffManagement: Flow = {
   actors: ['Owner, Manager hoặc Vice Manager theo cấp bậc'],
   environments: ['FLUTTER_APP'],
   screens,
-  source: 'docs/wireframes/karaoke-owner/karaoke-staff-management.md',
+  source: 'docs/wireframes/blink/employment/owner/business-staff-management.md',
 };

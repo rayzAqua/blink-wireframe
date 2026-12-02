@@ -7,7 +7,7 @@ export interface ContentError {
   message: string;
 }
 
-const ID_PATTERN = '[A-Z]{2,6}-[A-Z0-9]+';
+const ID_PATTERN = '[A-Z]{2,}(?:-[A-Z0-9]+)+';
 const ARROW_TARGET = new RegExp(`→\\s*(${ID_PATTERN})`, 'g');
 const NEXT_TARGET = new RegExp(`(?:([a-z0-9-]+)/)?(${ID_PATTERN})`, 'g');
 
@@ -15,6 +15,7 @@ const BLOCK_TYPES = new Set([
   'appBar',
   'profile',
   'hero',
+  'image',
   'heading',
   'text',
   'keyValue',
@@ -123,6 +124,12 @@ function checkScreen(
     }
   }
 
+  const timeout = screen.previewTimeout;
+  if (timeout && (!Number.isSafeInteger(timeout.afterMs) || timeout.afterMs <= 0 ||
+      !resolveTarget(flow, timeout.goto, flowsById))) {
+    add(flow.id, 'preview timeout must have a positive duration and an existing target', screen.id);
+  }
+
   const actions = [screen.primaryAction, ...(screen.secondaryActions ?? [])];
   for (const text of actions) {
     for (const match of text.matchAll(ARROW_TARGET)) {
@@ -194,6 +201,9 @@ function blockRefs(block: Block): { gotos: string[]; icons: string[] } {
         goto(item.goto);
       });
       break;
+    case 'tabs':
+      block.targets?.forEach(goto);
+      break;
     case 'actions':
       block.buttons.forEach((button) => goto(button.goto));
       break;
@@ -213,10 +223,35 @@ function checkLayout(
   add: Add,
 ): void {
   if (!screen.layout) return;
+  const fields = new Map<string, Extract<Block, { type: 'field' }>>();
+  walkBlocks(screen.layout, block => {
+    if (block.type === 'field') fields.set(block.label, block);
+  });
   walkBlocks(screen.layout, (block) => {
     if (!BLOCK_TYPES.has(block.type)) {
       add(flow.id, `unknown block type "${block.type}"`, screen.id);
       return;
+    }
+    const buttons = block.type === 'actions' || block.type === 'modal' ? block.buttons : undefined;
+    for (const button of buttons ?? []) {
+      const zero = button.requiresReasonForZero;
+      const conditional = button.requiresFilledWhen;
+      const labels = [
+        ...button.requiresChecked ?? [],
+        ...button.requiresFilled ?? [],
+        ...button.requiresMoney ?? [],
+        ...(zero ? [zero.amount, zero.reason] : []),
+        ...(button.requiresSelection ? [button.requiresSelection.field] : []),
+        ...(conditional ? [conditional.field, conditional.required] : []),
+      ];
+      for (const label of labels) {
+        if (!fields.has(label)) add(flow.id, `action "${button.label}" references missing field "${label}"`, screen.id);
+      }
+      for (const label of button.carryFields ?? []) {
+        if (fields.get(label)?.inputType === 'password') {
+          add(flow.id, `action "${button.label}" cannot carry password field "${label}"`, screen.id);
+        }
+      }
     }
     const { gotos, icons } = blockRefs(block);
     for (const name of icons) {
@@ -240,6 +275,7 @@ function checkPublicExits(
   if (screen.environment !== 'WEB_PUBLIC') return;
   const targets: string[] = [];
   targets.push(...nextScreenTargets(screen.nextScreen));
+  if (screen.previewTimeout) targets.push(screen.previewTimeout.goto);
   if (screen.layout) {
     walkBlocks(screen.layout, (block) => {
       if (BLOCK_TYPES.has(block.type)) targets.push(...blockRefs(block).gotos);

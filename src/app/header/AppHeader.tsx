@@ -99,7 +99,7 @@ export const AppHeader: React.FC = () => {
               },
               {
                 value: 'admin',
-                label: 'Desktop Admin',
+                label: 'Máy tính',
                 icon: <Building2 size={13} />,
               },
             ]}

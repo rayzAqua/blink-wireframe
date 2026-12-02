@@ -44,7 +44,7 @@ export const ENVIRONMENTS: Record<EnvironmentId, EnvironmentConfig> = {
     deviceKind: 'browser',
     access: 'public-link',
     accessLabel: 'Link công khai — mở được khi chưa đăng nhập',
-    simulatedUrl: () => 'blink.nexlink.vn/invite/branch-karaoke#token-3days',
+    simulatedUrl: (flow, screen) => `blink.nexlink.vn/public/${flow.id}/${screen.id.toLowerCase()}`,
   },
   TRANSITION: {
     id: 'TRANSITION',

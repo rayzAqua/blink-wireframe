@@ -2,6 +2,28 @@ import type { Flow, Screen } from '../../domain/types.ts';
 import { bar, buttons, inApp } from '../helpers.ts';
 
 const actor = 'Owner, Manager hoặc Vice Manager theo quyền';
+const proof = 'Xác minh lại tài khoản quản lý';
+
+function revealed(id: string, from: string, credential: string): Screen {
+  return {
+    ...inApp(actor),
+    id,
+    title: 'Mật khẩu Thu ngân mẫu',
+    entryPoint: from,
+    objective: 'Xem mật khẩu được hiển thị sau khi xác minh và tự che sau 30 giây.',
+    visibleData: ['Mật khẩu mẫu và thời gian tự che'],
+    primaryAction: 'Sao chép mật khẩu mẫu',
+    previewTimeout: { afterMs: 30_000, goto: 'CSH-08' },
+    layout: [
+      bar('Mật khẩu Thu ngân', false),
+      { type: 'keyValue', rows: [{ label: 'Mật khẩu mẫu', value: credential }, { label: 'Tự che sau', value: '30 giây' }] },
+      buttons(
+        { label: 'Sao chép mật khẩu mẫu', copyText: credential },
+        { label: 'Che ngay', variant: 'secondary', goto: 'CSH-08' },
+      ),
+    ],
+  };
+}
 
 const screens: Screen[] = [
   {
@@ -64,9 +86,9 @@ const screens: Screen[] = [
       'Bước xác minh lại, chỉ dùng một lần',
       'Mật khẩu hiện theo nhóm dễ đọc, nút sao chép, tự che khi hết giờ hoặc rời màn',
     ],
-    primaryAction: 'Xác minh và xem → hiện rồi tự che',
+    primaryAction: 'Xác minh và xem → CSH-07',
     secondaryActions: ['Huỷ → CSH-01'],
-    nextScreen: 'CSH-01',
+    nextScreen: 'CSH-07',
     errorsOrOutcomes: [
       'Xác minh sai, hết hạn hoặc đã dùng: xác minh lại, giữ mật khẩu che',
       'Dữ liệu không tải được: giữ mật khẩu che',
@@ -83,19 +105,19 @@ const screens: Screen[] = [
       {
         type: 'field',
         kind: 'input',
-        label: 'Xác minh lại tài khoản quản lý',
-        placeholder: 'Nhập mật khẩu của bạn',
+        label: proof,
+        inputType: 'password',
+        placeholder: 'Nhập mật khẩu mẫu',
       },
       {
         type: 'keyValue',
         rows: [
-          { label: 'Mật khẩu Thu ngân', value: '4821-9376-1054' },
-          { label: 'Tự che sau', value: '30 giây' },
+          { label: 'Mật khẩu Thu ngân', value: '••••-••••-••••' },
         ],
       },
       buttons(
-        { label: 'Xác minh và xem' },
-        { label: 'Sao chép', variant: 'secondary' },
+        { label: 'Xác minh và xem', goto: 'CSH-07', requiresFilled: [proof] },
+        { label: 'Trường hợp xác minh không thành công', variant: 'secondary', goto: 'CSH-05' },
         { label: 'Huỷ', variant: 'ghost', goto: 'CSH-01' },
       ),
     ],
@@ -113,9 +135,9 @@ const screens: Screen[] = [
       'Mọi phiên Terminal đang lưu bị thu hồi',
       'Sau xác minh lại: hiện mật khẩu mới theo cách bảo vệ như màn xem lại',
     ],
-    primaryAction: 'Xác minh và đặt lại → CSH-01',
+    primaryAction: 'Xác minh và đặt lại → CSH-09',
     secondaryActions: ['Huỷ → CSH-01'],
-    nextScreen: 'CSH-01',
+    nextScreen: 'CSH-09',
     errorsOrOutcomes: ['Thất bại: không đổi mật khẩu hay trạng thái'],
     layout: [
       bar('Đặt lại mật khẩu'),
@@ -131,12 +153,13 @@ const screens: Screen[] = [
           {
             type: 'field',
             kind: 'input',
-            label: 'Xác minh lại tài khoản quản lý',
-            placeholder: 'Nhập mật khẩu của bạn',
+            label: proof,
+            inputType: 'password',
+            placeholder: 'Nhập mật khẩu mẫu',
           },
         ],
         buttons: [
-          { label: 'Xác minh và đặt lại', variant: 'danger', goto: 'CSH-01' },
+          { label: 'Xác minh và đặt lại', variant: 'danger', goto: 'CSH-09', requiresFilled: [proof] },
           { label: 'Huỷ', variant: 'secondary', goto: 'CSH-01' },
         ],
       },
@@ -171,13 +194,15 @@ const screens: Screen[] = [
           {
             type: 'field',
             kind: 'input',
-            label: 'Xác minh lại tài khoản quản lý',
-            placeholder: 'Nhập mật khẩu của bạn',
+            label: proof,
+            inputType: 'password',
+            placeholder: 'Nhập mật khẩu mẫu',
           },
         ],
         buttons: [
           {
             label: 'Xác minh và vô hiệu hoá',
+            requiresFilled: [proof],
             variant: 'danger',
             goto: 'CSH-06',
           },
@@ -260,6 +285,23 @@ const screens: Screen[] = [
       },
     ],
   },
+  revealed('CSH-07', 'Xác minh xem mật khẩu thành công', 'DEMO-XEM-2026'),
+  {
+    ...inApp(actor),
+    id: 'CSH-08',
+    title: 'Đã che mật khẩu Thu ngân',
+    entryPoint: 'Hết thời gian hiển thị hoặc bấm Che ngay',
+    objective: 'Yêu cầu xác minh mới trước khi xem lại.',
+    visibleData: ['Mật khẩu Thu ngân đã che'],
+    primaryAction: 'Xác minh lại → CSH-02',
+    nextScreen: 'CSH-02',
+    layout: [
+      bar('Mật khẩu đã che', false),
+      { type: 'keyValue', rows: [{ label: 'Mật khẩu Thu ngân', value: '••••-••••-••••' }] },
+      buttons({ label: 'Xác minh lại', goto: 'CSH-02' }, { label: 'Về tổng quan', goto: 'CSH-01', variant: 'secondary' }),
+    ],
+  },
+  revealed('CSH-09', 'Xác minh đặt lại mật khẩu thành công', 'DEMO-MOI-2026'),
 ];
 
 export const cashierTerminalAuthentication: Flow = {
@@ -272,5 +314,5 @@ export const cashierTerminalAuthentication: Flow = {
   actors: ['Owner', 'Manager', 'Vice Manager theo quyền'],
   environments: ['FLUTTER_APP'],
   screens,
-  source: 'docs/wireframes/karaoke-owner/cashier-terminal-authentication.md',
+  source: 'docs/wireframes/cashier/cashier-and-payment/owner/cashier-terminal-authentication.md',
 };
