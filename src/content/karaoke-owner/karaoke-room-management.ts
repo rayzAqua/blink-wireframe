@@ -1,7 +1,7 @@
-import type { Flow, Screen } from '../../domain/types.ts';
+import type { Block, Flow, Screen } from '../../domain/types.ts';
 import { bar, buttons, inApp } from '../helpers.ts';
 
-const rooms = (grouped: boolean): Screen['layout'] => [
+const rooms = (grouped: boolean): Block[] => [
   bar('Phòng', true, ['search']),
   {
     type: 'field',
@@ -134,7 +134,13 @@ const screens: Screen[] = [
     secondaryActions: ['Chọn phòng → ROOM-03'],
     nextScreen: 'ROOM-03',
     errorsOrOutcomes: ['Danh sách trống: gợi ý tạo phòng', 'Lỗi tải: thử lại'],
-    layout: rooms(false),
+    layout: [
+      ...rooms(false),
+      { type: 'listGroup', rows: [{
+        title: 'Phòng 101', description: 'Chưa có cấu hình giá phòng',
+        goto: 'business-progressive-registration/PRO-05', chevron: true,
+      }] },
+    ],
   },
   {
     ...inApp(),
@@ -228,7 +234,7 @@ const screens: Screen[] = [
           },
         ],
       },
-      buttons({ label: 'Lưu thay đổi' }),
+      buttons({ label: 'Lưu thay đổi', feedback: 'Bản xem trước đã ghi nhận thao tác lưu.' }),
     ],
   },
   {
@@ -293,7 +299,7 @@ const screens: Screen[] = [
         text: 'Mỗi phòng tối đa 5 ảnh. Khi đủ 5 ảnh, xoá một ảnh để thêm ảnh khác.',
       },
       buttons(
-        { label: 'Thêm ảnh (3/5)' },
+        { label: 'Thêm ảnh (3/5)', feedback: 'Bản xem trước dùng ảnh mẫu. Có thể thêm tối đa 5 ảnh mỗi phòng.' },
         { label: 'Xong', variant: 'secondary', goto: 'ROOM-03' },
       ),
     ],
@@ -412,5 +418,5 @@ export const karaokeRoomManagement: Flow = {
   actors: ['Owner', 'Manager hoặc nhân sự có quyền phòng'],
   environments: ['FLUTTER_APP'],
   screens,
-  source: 'docs/wireframes/karaoke-owner/karaoke-room-management.md',
+  source: 'docs/wireframes/blink/rooms-and-pricing/owner/business-room-management.md',
 };

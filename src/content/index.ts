@@ -1,3 +1,7 @@
+import { ownerBackendFlows } from './karaoke-owner/backend-owner-flows.ts';
+import { accountCollaboratorFlows } from './account-collaborator/index.ts';
+import { operationFlows } from './operations/index.ts';
+import { adminFlows } from './blink-admin/index.ts';
 import type { Flow } from '../domain/types.ts';
 import { subscriptionsOwnerManagement } from './karaoke-owner/subscriptions-owner-management.ts';
 import { karaokeOperationsReporting } from './karaoke-owner/karaoke-operations-reporting.ts';
@@ -14,32 +18,31 @@ import { karaokeStaffManagement } from './karaoke-owner/karaoke-staff-management
 import { karaokeRolePermissions } from './karaoke-owner/karaoke-role-permissions.ts';
 import { karaokeStaffPermissions } from './karaoke-owner/karaoke-staff-permissions.ts';
 import { cashierTerminalAuthentication } from './karaoke-owner/cashier-terminal-authentication.ts';
-import { subscriptions } from './blink-admin/subscriptions.ts';
-import { authAdminSettings } from './blink-admin/auth-admin-settings.ts';
-import { authPolicyRollout } from './blink-admin/auth-policy-rollout.ts';
-import { appReleaseNotifications } from './blink-admin/app-release-notifications.ts';
-import { adminAudit } from './blink-admin/admin-audit.ts';
 
-/** All flows, in sidebar order: by role, then section, then the order below. */
+/** All flows in sidebar order. */
 export const CATALOG: Flow[] = [
   karaokePartnerRegistration,
+  ...ownerBackendFlows.filter(flow => flow.section === 'start'),
   accountHome,
+  ...ownerBackendFlows.filter(flow => flow.section === 'account'),
   karaokeRoomManagement,
   karaokeFloors,
   karaokeRoomAvailability,
   bookingTagging,
+  ...ownerBackendFlows.filter(flow => flow.section === 'setup'),
   karaokeStaffOnboarding,
   karaokeStaffManagement,
   karaokeRolePermissions,
   karaokeStaffPermissions,
   karaokeManagerAppointments,
+  ...ownerBackendFlows.filter(flow => flow.section === 'staff'),
   karaokeBranchCreation,
   subscriptionsOwnerManagement,
   cashierTerminalAuthentication,
+  ...operationFlows.filter(flow => flow.role === 'karaoke-owner'),
   karaokeOperationsReporting,
-  subscriptions,
-  authAdminSettings,
-  authPolicyRollout,
-  appReleaseNotifications,
-  adminAudit,
+  ...ownerBackendFlows.filter(flow => flow.section === 'report'),
+  ...operationFlows.filter(flow => flow.role !== 'karaoke-owner'),
+  ...accountCollaboratorFlows,
+  ...adminFlows,
 ];

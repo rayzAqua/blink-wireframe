@@ -1,0 +1,183 @@
+import { action, adminFlow, adminScreen, details, field, note, reason, select, table } from './helpers.ts';
+
+export const adminCompletion = adminFlow(
+  "admin-completion", "Chi tiết và vận hành cơ sở", "business-boundaries",
+  "Sửa hồ sơ chính thức, tra cứu vận hành và xử lý giấy tờ đã gửi.", [
+    adminScreen({
+      id: "COMP-01", title: "Chi tiết cơ sở",
+      entryPoint: "Blink Admin → Cơ sở → Chi tiết",
+      objective: "Mở đúng dữ liệu theo cơ sở và điều hướng tới các nghiệp vụ liên quan.",
+      visibleData: ["Cơ sở", "Giờ hoạt động", "Tài khoản ngân hàng", "Trạng thái"],
+      blocks: [
+        details(["Cơ sở", "Karaoke Ánh Dương · CS-021"], ["Giờ hoạt động", "15:00–02:00"], ["Tài khoản ngân hàng", "•••• 2841"], ["Trạng thái", "Đang hoạt động"]),
+      ],
+      actions: [
+        action("Sửa hồ sơ chính thức", "COMP-02"),
+        action("Tra cứu phòng và giá", "COMP-03", "secondary"),
+        action("Nhân sự", "COMP-05", "secondary"),
+        action("Giấy tờ chờ duyệt", "COMP-06", "secondary"),
+        action("Hậu kiểm và hoạt động", "business-post-review/REVIEW-02", "secondary"),
+        action("Kết nối Max360", "max360-connection/MAX-01", "secondary"),
+        action("Lời mời", "admin-safety/SAFE-04", "secondary"),
+        action("Danh mục gói", "subscriptions/SUB-01", "secondary"),
+        action("Chiến dịch thông báo", "notification-campaigns/CAMP-01", "secondary"),
+      ],
+      errorsOrOutcomes: ["Lỗi tải: thử lại. Đổi cơ sở: xóa dữ liệu và xác nhận của cơ sở cũ, bỏ qua phản hồi đến muộn."],
+    }),
+    adminScreen({
+      id: "COMP-02", title: "Sửa hồ sơ chính thức",
+      entryPoint: "Chi tiết cơ sở → Hồ sơ",
+      objective: "Chỉnh tên, địa chỉ, hotline, logo và ảnh bìa.",
+      visibleData: ["Tên", "Địa chỉ", "Hotline", "Logo", "Ảnh bìa"],
+      blocks: [
+        field("Tên cơ sở", "Karaoke Ánh Dương"),
+        field("Địa chỉ", "12 Lê Lợi, Quận 1"),
+        field("Hotline", "0900 000 021"),
+        select("Logo", "Giữ ảnh hiện tại", "Thay ảnh", "Gỡ ảnh"),
+        select("Ảnh bìa", "Giữ ảnh hiện tại", "Thay ảnh", "Gỡ ảnh"),
+        field("Tệp logo thay thế", undefined, "Nhập tên tệp đã chọn để mô phỏng việc tải logo."),
+        field("Tệp ảnh bìa thay thế", undefined, "Nhập tên tệp đã chọn để mô phỏng việc tải ảnh bìa."),
+        note("Khi gỡ hotline, số của chủ cơ sở dùng cho thông tin đăng nhập Thu ngân."),
+      ],
+      actions: [
+        { ...action("Lưu hồ sơ", "COMP-13"), requiresFilled: ["Tên cơ sở", "Địa chỉ"],
+          carryFields: ["Tên cơ sở", "Địa chỉ", "Hotline", "Logo", "Ảnh bìa", "Tệp logo thay thế", "Tệp ảnh bìa thay thế"] },
+        action("Hủy", "COMP-01", "secondary"),
+      ],
+      errorsOrOutcomes: ["Quyền lưu: admin:businesses:profile:update.", "Hotline trùng, ảnh sai hoặc thiếu quyền: giữ biểu mẫu.", "Cơ sở hạn chế vẫn có thể sửa theo quyền. Cơ sở đã chấm dứt hoặc xóa: hiện lỗi API."],
+    }),
+    adminScreen({
+      id: "COMP-03", title: "Tra cứu phòng và bảng giá",
+      entryPoint: "Blink Admin → Phòng hoặc Chi tiết cơ sở → Phòng",
+      objective: "Lọc phòng theo cơ sở, tên, tầng, trạng thái và chọn thời điểm xem giá.",
+      visibleData: ["Cơ sở", "Tên phòng", "Tầng", "Trạng thái", "Thời điểm giá"],
+      blocks: [
+        details(["Cơ sở", "Karaoke Ánh Dương"]),
+        field("Tên phòng"),
+        select("Tầng", "Tất cả", "Tầng 1", "Tầng 2"),
+        select("Trạng thái", "Tất cả", "Đang mở", "Đã đóng"),
+        field("Thời điểm xem giá", "02/12/2026 20:00"),
+        table(["Tên", "Tầng", "Trạng thái"], ["Phòng 201", "Tầng 2", "Đang mở"]),
+      ],
+      actions: [
+        { ...action("Xem Phòng 201", "COMP-04"), carryFields: ["Thời điểm xem giá"], requiresFilled: ["Thời điểm xem giá"] },
+        action("Tra cứu bàn tại Nhà hàng Sao Mai", "COMP-09", "secondary"),
+        action("Về chi tiết cơ sở", "COMP-01", "secondary"),
+      ],
+      errorsOrOutcomes: ["Phân biệt đang tải, rỗng, thiếu quyền và lỗi tải. Đổi cơ sở: tải đúng dữ liệu và bỏ qua phản hồi cũ."],
+    }),
+    adminScreen({
+      id: "COMP-04", title: "Chi tiết Phòng 201",
+      entryPoint: "Tra cứu phòng → Phòng 201",
+      objective: "Xem giá theo thời điểm đã chọn, ảnh và lịch sử trạng thái.",
+      visibleData: ["Ảnh", "Khung giá", "Hiệu lực", "Lịch sử"],
+      blocks: [
+        details(["Cơ sở", "Karaoke Ánh Dương"], ["Ảnh phòng", "Ảnh Phòng 201"], ["Lịch sử", "01/12 14:00 · Mở phòng"]),
+        { type: "keyValue", rows: [{ label: "Thời điểm giá", value: "02/12/2026 20:00", fromField: "Thời điểm xem giá" }] },
+        table(["Khung giờ", "Giá giờ", "Áp dụng từ"], ["15:00–19:00", "120.000 đ", "01/12/2026"], ["19:00–02:00", "180.000 đ", "01/12/2026"]),
+      ],
+      actions: [
+        action("Về danh sách phòng", "COMP-03"),
+
+      ],
+      errorsOrOutcomes: ["Với bàn, ẩn giá giờ khi API cho biết không áp dụng."],
+    }),
+    adminScreen({
+      id: "COMP-05", title: "Nhân sự cơ sở",
+      entryPoint: "Chi tiết cơ sở → Nhân sự",
+      objective: "Tra cứu nhân sự theo vai trò và trạng thái.",
+      visibleData: ["Số lượng theo trạng thái", "Tên", "Vị trí", "Trạng thái", "Ngày làm việc"],
+      blocks: [
+        details(["Cơ sở", "Karaoke Ánh Dương"], ["Đang làm", "8"], ["Đã kết thúc", "2"]),
+        field("Tìm nhân sự"),
+        select("Vai trò", "Tất cả", "Quản lý", "Thu ngân", "Nhân viên"),
+        select("Trạng thái", "Tất cả", "Đang làm", "Đã kết thúc"),
+        table(["Tên", "Vị trí", "Trạng thái", "Bắt đầu", "Kết thúc"], ["Đỗ Minh An", "Thu ngân", "Đang làm", "01/10/2026", "—"]),
+      ],
+      actions: [
+        action("Về chi tiết cơ sở", "COMP-01"),
+        action("Tải thêm", "COMP-05", "secondary"),
+      ],
+      errorsOrOutcomes: ["Tải thêm theo con trỏ API; đổi lọc hoặc cơ sở thì tải lại từ đầu. Lỗi: giữ bộ lọc."],
+    }),
+    adminScreen({
+      id: "COMP-06", title: "Giấy tờ chờ duyệt",
+      entryPoint: "Blink Admin → Giấy tờ",
+      objective: "Mở một giấy tờ trong danh sách đang chờ xử lý.",
+      visibleData: ["Hồ sơ", "Người gửi", "Trạng thái"],
+      blocks: [
+        table(["Hồ sơ", "Người gửi", "Trạng thái"], ["HS-240", "Thu Hà", "Chờ xử lý"]),
+      ],
+      actions: [
+        action("Mở HS-240", "COMP-07"),
+        action("Về chi tiết cơ sở", "COMP-01", "secondary"),
+      ],
+    }),
+    adminScreen({
+      id: "COMP-07", title: "Xem giấy tờ HS-240",
+      entryPoint: "Giấy tờ chờ duyệt → Chọn hồ sơ",
+      objective: "Kiểm tra giấy tờ trước khi duyệt hoặc từ chối.",
+      visibleData: ["Hồ sơ", "Người gửi", "Tệp", "Trạng thái"],
+      blocks: [
+        details(["Hồ sơ", "HS-240"], ["Người gửi", "Thu Hà"], ["Tệp đã gửi", "Giấy tờ định danh"], ["Trạng thái", "Chờ xử lý"]),
+      ],
+      actions: [
+        action("Duyệt giấy tờ", "COMP-11"),
+        action("Từ chối", "COMP-08", "danger"),
+        action("Quay lại", "COMP-06", "secondary"),
+      ],
+      errorsOrOutcomes: ["Đã xử lý: tải lại. Không còn hồ sơ: về danh sách."],
+    }),
+    adminScreen({
+      id: "COMP-08", title: "Xác nhận từ chối giấy tờ",
+      entryPoint: "Xem giấy tờ → Từ chối",
+      objective: "Ghi lý do từ chối để người gửi hiểu quyết định.",
+      visibleData: ["Hồ sơ", "Lý do"],
+      blocks: [
+        details(["Hồ sơ", "HS-240"]),
+        reason(),
+      ],
+      actions: [
+        { ...action("Xác nhận từ chối", "COMP-12", "danger"), requiresFilled: ["Lý do"], carryFields: ["Lý do"] },
+        action("Hủy", "COMP-07", "secondary"),
+      ],
+      errorsOrOutcomes: ["Chặn gửi lặp. Lưu lỗi: giữ lý do. Đã xử lý: tải lại, không ghi đè."],
+    }),
+    adminScreen({
+      id: "COMP-09", title: "Tra cứu bàn Nhà hàng Sao Mai", entryPoint: "Tra cứu phòng → Nhà hàng Sao Mai",
+      objective: "Xem đúng danh sách của cơ sở đã chọn.", visibleData: ["Cơ sở", "Bàn", "Tầng", "Trạng thái"],
+      blocks: [details(["Cơ sở", "Nhà hàng Sao Mai"]), table(["Tên bàn", "Tầng", "Trạng thái"], ["Bàn 05", "Tầng 1", "Đang mở"])],
+      actions: [action("Xem Bàn 05", "COMP-10"), action("Về Karaoke Ánh Dương", "COMP-03", "secondary")],
+    }),
+    adminScreen({
+      id: "COMP-10", title: "Chi tiết Bàn 05", entryPoint: "Tra cứu bàn → Bàn 05",
+      objective: "Xem vị trí và lịch sử trạng thái của bàn.", visibleData: ["Cơ sở", "Tầng", "Lịch sử"],
+      blocks: [details(["Cơ sở", "Nhà hàng Sao Mai"], ["Tầng", "1"], ["Lịch sử", "02/12 10:00 · Mở bàn"])],
+      actions: [action("Về danh sách bàn", "COMP-09")],
+    }),
+    ...(["Đã duyệt", "Đã từ chối"] as const).map((status, index) => adminScreen({
+      id: index === 0 ? "COMP-11" : "COMP-12", title: `HS-240 · ${status}`,
+      entryPoint: "Xử lý giấy tờ → Thành công", objective: "Xem kết quả lưu và hàng đợi đã cập nhật.",
+      visibleData: ["Hồ sơ", "Trạng thái"],
+      blocks: [note(`Hồ sơ HS-240: ${status.toLowerCase()}.`, "success"),
+        details(["Hồ sơ", "HS-240"], ["Trạng thái", status]),
+        ...(index === 1 ? [{ type: "keyValue" as const, rows: [{ label: "Lý do từ chối", value: "Giấy tờ chưa rõ.", fromField: "Lý do" }] }] : []),
+        table(["Giấy tờ chờ xử lý", "Người gửi", "Trạng thái"], ["HS-241", "Minh An", "Chờ xử lý"])],
+      actions: [action("Về chi tiết cơ sở", "COMP-01")],
+    })),
+    adminScreen({
+      id: "COMP-13", title: "Đã lưu hồ sơ chính thức", entryPoint: "Sửa hồ sơ → Lưu",
+      objective: "Đọc thông tin hồ sơ đã cập nhật.", visibleData: ["Tên", "Địa chỉ", "Hotline", "Ảnh"],
+      blocks: [note("Đã lưu hồ sơ chính thức.", "success"), { type: "keyValue", rows: [
+        { label: "Tên cơ sở", value: "Karaoke Ánh Dương", fromField: "Tên cơ sở" },
+        { label: "Địa chỉ", value: "12 Lê Lợi, Quận 1", fromField: "Địa chỉ" },
+        { label: "Hotline", value: "0900 000 021", fromField: "Hotline" },
+        { label: "Logo", value: "Giữ ảnh hiện tại", fromField: "Logo" },
+        { label: "Ảnh bìa", value: "Giữ ảnh hiện tại", fromField: "Ảnh bìa" },
+        { label: "Tệp logo thay thế", value: "—", fromField: "Tệp logo thay thế" },
+        { label: "Tệp ảnh bìa thay thế", value: "—", fromField: "Tệp ảnh bìa thay thế" },
+      ] }],
+      actions: [action("Tra cứu phòng và giá", "COMP-03"), action("Sửa lại hồ sơ", "COMP-02", "secondary")],
+    }),
+  ],
+);

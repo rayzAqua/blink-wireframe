@@ -134,14 +134,15 @@ const screens: Screen[] = [
       {
         type: 'keyValue',
         rows: [
-          { label: 'Link', value: 'blink.nexlink.vn/invite#••••' },
+          { label: 'Link', value: 'https://blink.nexlink.vn/invite#vi-du-nhan-su' },
           { label: 'Hết hạn', value: '06/11/2026 19:00' },
         ],
       },
       buttons(
-        { label: 'Sao chép link' },
-        { label: 'Chia sẻ', variant: 'secondary' },
+        { label: 'Sao chép link', copyText: 'https://blink.nexlink.vn/invite#vi-du-nhan-su' },
+        { label: 'Sao chép để chia sẻ', variant: 'secondary', copyText: 'https://blink.nexlink.vn/invite#vi-du-nhan-su', feedback: 'Đã sao chép link mẫu. Dán link vào kênh bạn muốn chia sẻ.' },
         { label: 'Thu hồi lời mời', variant: 'danger', goto: 'ONB-04' },
+        { label: 'Về danh sách', variant: 'ghost', goto: 'ONB-01' },
       ),
     ],
   },
@@ -170,7 +171,7 @@ const screens: Screen[] = [
         helper: 'Thu hồi không ảnh hưởng vai trò hiện tại của người nhận.',
       },
       buttons(
-        { label: 'Thu hồi', variant: 'danger', goto: 'ONB-01' },
+        { label: 'Thu hồi', variant: 'danger', goto: 'ONB-01', requiresFilled: ['Lý do thu hồi'] },
         { label: 'Huỷ', variant: 'secondary', goto: 'ONB-03' },
       ),
     ],
@@ -396,7 +397,7 @@ const screens: Screen[] = [
           { label: 'Cơ sở', value: 'Karaoke Blink Sài Gòn' },
         ],
       },
-      buttons({ label: 'Vào ứng dụng' }),
+      buttons({ label: 'Vào ứng dụng', goto: 'home-api-summary/HOM-02' }),
     ],
   },
   {
@@ -502,5 +503,5 @@ export const karaokeStaffOnboarding: Flow = {
   actors: ['Owner, Manager hoặc Vice Manager', 'Người được mời'],
   environments: ['FLUTTER_APP', 'WEB_PUBLIC', 'TRANSITION'],
   screens,
-  source: 'docs/wireframes/karaoke-owner/karaoke-staff-onboarding.md',
+  source: 'docs/wireframes/blink/staff-registration/owner/business-staff-onboarding.md',
 };

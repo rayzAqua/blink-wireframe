@@ -1,7 +1,19 @@
-import type { Flow, Screen } from '../../domain/types.ts';
+import type { Block, Flow, Screen } from '../../domain/types.ts';
 import { bar, buttons, inApp } from '../helpers.ts';
 
 const actor = 'Owner, Manager hoặc Vice Manager có quyền xem báo cáo';
+
+const reportTabs = (active: number): Block => ({
+  type: 'tabs',
+  items: ['Hôm nay', '7 ngày', 'Tháng này', 'Tuỳ chọn'],
+  active,
+  targets: ['RPT-05', 'RPT-02', 'RPT-06', 'RPT-07'].map((target, index) => index === active ? undefined : target),
+});
+const reportDays = [
+  ['03/11', '5', '4', '1'],
+  ['02/11', '3', '3', '0'],
+  ['01/11', '4', '2', '1'],
+];
 
 const screens: Screen[] = [
   {
@@ -40,7 +52,7 @@ const screens: Screen[] = [
       },
       buttons(
         { label: 'Xem thống kê', goto: 'RPT-02' },
-        { label: 'Làm mới', variant: 'secondary' },
+        { label: 'Làm mới', variant: 'secondary', feedback: 'Đã làm mới bản xem trước. Số liệu minh họa vẫn hiển thị.' },
       ),
     ],
   },
@@ -69,11 +81,7 @@ const screens: Screen[] = [
     ],
     layout: [
       bar('Thống kê vận hành'),
-      {
-        type: 'tabs',
-        items: ['Hôm nay', '7 ngày', 'Tháng này', 'Tuỳ chọn'],
-        active: 1,
-      },
+      reportTabs(1),
       {
         type: 'text',
         text: '28/10/2026 – 03/11/2026 · theo ngày vận hành (mở cửa 11:00)',
@@ -83,8 +91,8 @@ const screens: Screen[] = [
         type: 'keyValue',
         rows: [
           { label: 'Đang sử dụng lúc 14:05', value: '1 phòng' },
-          { label: 'Tổng lượt mở', value: '5' },
-          { label: 'Đã dùng', value: '4' },
+          { label: 'Tổng lượt mở', value: '12' },
+          { label: 'Đã dùng', value: '9' },
           { label: 'Đơn huỷ', value: '2' },
           { label: 'Thời lượng trung bình', value: '1 giờ 40 phút' },
         ],
@@ -93,19 +101,15 @@ const screens: Screen[] = [
       {
         type: 'table',
         columns: ['Ngày', 'Lượt mở', 'Đã dùng', 'Huỷ'],
-        rows: [
-          ['03/11', '5', '4', '1'],
-          ['02/11', '3', '3', '0'],
-          ['01/11', '4', '2', '1'],
-        ],
+        rows: reportDays,
       },
       { type: 'heading', text: 'Theo nguồn' },
       {
         type: 'keyValue',
         rows: [
-          { label: 'Booking', value: '3' },
-          { label: 'Hotline', value: '1' },
-          { label: 'Khách trực tiếp', value: '1' },
+          { label: 'Booking', value: '7' },
+          { label: 'Hotline', value: '3' },
+          { label: 'Khách trực tiếp', value: '2' },
         ],
       },
       buttons({
@@ -113,6 +117,57 @@ const screens: Screen[] = [
         variant: 'secondary',
         goto: 'RPT-03',
       }),
+    ],
+  },
+  {
+    ...inApp(actor),
+    id: 'RPT-05',
+    title: 'Thống kê hôm nay',
+    entryPoint: 'Thống kê vận hành → Hôm nay',
+    objective: 'Xem số liệu ngày vận hành hiện tại.',
+    visibleData: ['Ngày vận hành và số liệu minh họa theo ngày'],
+    primaryAction: 'Xem 7 ngày → RPT-02',
+    nextScreen: 'RPT-02',
+    layout: [
+      bar('Thống kê vận hành'),
+      reportTabs(0),
+      { type: 'text', text: '04/11/2026, 11:00 – 05/11/2026, 11:00', muted: true },
+      { type: 'keyValue', rows: [
+        { label: 'Đang sử dụng lúc 14:05', value: '1 phòng' },
+        { label: 'Đã dùng', value: '4' },
+      ] },
+    ],
+  },
+  {
+    ...inApp(actor),
+    id: 'RPT-06',
+    title: 'Thống kê tháng này',
+    entryPoint: 'Thống kê vận hành → Tháng này',
+    objective: 'Xem báo cáo từ đầu tháng đến ngày vận hành hiện tại.',
+    visibleData: ['Khoảng ngày và số liệu minh họa theo ngày'],
+    primaryAction: 'Xem 7 ngày → RPT-02',
+    nextScreen: 'RPT-02',
+    layout: [
+      bar('Thống kê vận hành'),
+      reportTabs(2),
+      { type: 'text', text: '01/11/2026 – 04/11/2026 · theo ngày vận hành', muted: true },
+      { type: 'table', columns: ['Ngày', 'Lượt mở', 'Đã dùng', 'Huỷ'], rows: [['04/11', '5', '4', '0'], ...reportDays] },
+    ],
+  },
+  {
+    ...inApp(actor),
+    id: 'RPT-07',
+    title: 'Chọn khoảng ngày vận hành',
+    entryPoint: 'Thống kê vận hành → Tuỳ chọn',
+    objective: 'Chọn khoảng ngày trước khi áp dụng.',
+    visibleData: ['Ngày bắt đầu, ngày kết thúc và giới hạn 90 ngày'],
+    primaryAction: 'Áp dụng',
+    layout: [
+      bar('Thống kê vận hành'),
+      reportTabs(3),
+      { type: 'field', kind: 'input', inputType: 'date', label: 'Từ ngày' },
+      { type: 'field', kind: 'input', inputType: 'date', label: 'Đến ngày', helper: 'Tối đa 90 ngày, không chọn ngày tương lai.' },
+      buttons({ label: 'Áp dụng', requiresFilled: ['Từ ngày', 'Đến ngày'], feedback: 'Đã chọn kỳ trong bản xem trước. Dữ liệu cho kỳ tùy chọn cần kết nối hệ thống báo cáo.' }),
     ],
   },
   {
@@ -216,5 +271,5 @@ export const karaokeOperationsReporting: Flow = {
   actors: ['Owner', 'Manager', 'Vice Manager có quyền xem báo cáo'],
   environments: ['FLUTTER_APP'],
   screens,
-  source: 'docs/wireframes/karaoke-owner/karaoke-operations-reporting.md',
+  source: 'docs/wireframes/blink/dashboard-and-activity/owner/business-operations-reporting.md',
 };

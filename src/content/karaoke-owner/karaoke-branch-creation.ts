@@ -2,8 +2,11 @@ import type { Block, Flow, Screen } from '../../domain/types.ts';
 import { bar, buttons, inApp } from '../helpers.ts';
 import { planCards } from './plan-catalog.ts';
 
-const actor = 'Owner Karaoke';
+const actor = 'Chủ cơ sở';
 const steps = ['Thông tin và ảnh', 'Gói', 'Tầng và phòng'];
+const tableSteps = ['Thông tin và ảnh', 'Gói', 'Tầng và bàn'];
+const businessType = 'Loại cơ sở';
+const branchFields = [businessType, 'Tên chi nhánh', 'Địa chỉ', 'Hotline (tuỳ chọn)', 'Giờ mở cửa'];
 
 const screens: Screen[] = [
   {
@@ -63,14 +66,14 @@ const screens: Screen[] = [
     objective:
       'Nhập thông tin chi nhánh và tải logo, ảnh bìa trong cùng một bước.',
     visibleData: [
-      'Tên chi nhánh (bắt buộc)',
-      'Địa chỉ (bắt buộc)',
-      'Giờ mở cửa (bắt buộc; giờ đóng cửa là cùng giờ đó của ngày hôm sau)',
+      'Tên chi nhánh (tuỳ chọn, dùng mã nếu bỏ trống)',
+      'Địa chỉ (tuỳ chọn)',
+      'Giờ mở cửa (tuỳ chọn, mặc định 00:00)',
       'Hotline riêng (tuỳ chọn, duy nhất nếu nhập)',
       'Logo và ảnh bìa (tuỳ chọn): chưa chọn, đang xử lý, sẵn sàng',
     ],
     userInput: ['Tên', 'Địa chỉ', 'Hotline', 'Giờ mở cửa', 'Logo', 'Ảnh bìa'],
-    primaryAction: 'Tiếp tục → BR-03',
+    primaryAction: 'Tiếp tục → BR-03 (đặt phòng) hoặc BR-03T (đặt bàn)',
     secondaryActions: ['Huỷ → BR-01'],
     nextScreen: 'BR-03',
     errorsOrOutcomes: [
@@ -81,6 +84,7 @@ const screens: Screen[] = [
       bar('Thông tin chi nhánh'),
       { type: 'stepper', steps, current: 0 },
       { type: 'heading', text: 'Thông tin chi nhánh' },
+      { type: 'field', kind: 'radio', label: businessType, options: ['Đặt phòng', 'Đặt bàn'] },
       {
         type: 'field',
         kind: 'input',
@@ -105,6 +109,7 @@ const screens: Screen[] = [
         kind: 'input',
         label: 'Giờ mở cửa',
         value: '11:00',
+        placeholder: '00:00 nếu bỏ trống',
         helper: 'Giờ đóng cửa là 11:00 ngày hôm sau.',
       },
       { type: 'heading', text: 'Hình ảnh (tuỳ chọn)' },
@@ -121,7 +126,8 @@ const screens: Screen[] = [
         text: 'Ảnh bìa chưa xử lý xong. Chờ hoặc thay ảnh trước khi tiếp tục.',
       },
       buttons(
-        { label: 'Tiếp tục', goto: 'BR-03' },
+        { label: 'Tiếp tục đặt phòng', goto: 'BR-03', carryFields: branchFields, requiresSelection: { field: businessType, value: 'Đặt phòng' } },
+        { label: 'Tiếp tục đặt bàn', goto: 'BR-03T', carryFields: branchFields, requiresSelection: { field: businessType, value: 'Đặt bàn' } },
         { label: 'Huỷ', variant: 'secondary', goto: 'BR-01' },
       ),
     ],
@@ -151,9 +157,9 @@ const screens: Screen[] = [
       {
         type: 'alert',
         variant: 'info',
-        text: 'Chi nhánh có gói riêng, không kế thừa gói của chi nhánh khác. Gói có giá gửi yêu cầu sau khi tạo; hiện chỉ BASIC chọn được ngay.',
+        text: 'Chi nhánh có gói riêng. Khi thanh toán chưa khả dụng, chọn gói đang cung cấp có giá cuối bằng 0 ₫. Bản minh họa dùng BASIC.',
       },
-      planCards('BR-04', ['BASIC']),
+      planCards(undefined, ['BASIC']),
       {
         type: 'field',
         kind: 'radio',
@@ -162,8 +168,8 @@ const screens: Screen[] = [
         options: ['Trả cả năm một lần', 'Trả theo tháng (12 kỳ)'],
       },
       buttons(
-        { label: 'Chọn gói', goto: 'BR-04' },
-        { label: 'Quay lại', variant: 'secondary', goto: 'BR-02' },
+        { label: 'Chọn gói BASIC', goto: 'BR-04', carryFields: branchFields },
+        { label: 'Quay lại', variant: 'secondary', goto: 'BR-02', carryFields: branchFields },
       ),
     ] as Block[],
   },
@@ -222,9 +228,10 @@ const screens: Screen[] = [
         value: '5/5 ảnh',
         helper: 'Mỗi phòng tối đa 5 ảnh. Xoá một ảnh để thêm ảnh khác.',
       },
+      { type: 'text', text: 'Có thể bổ sung bảng giá phòng sau.', muted: true },
       buttons(
         { label: 'Tạo chi nhánh', goto: 'BR-05' },
-        { label: 'Quay lại', variant: 'secondary', goto: 'BR-03' },
+        { label: 'Quay lại', variant: 'secondary', goto: 'BR-03', carryFields: branchFields },
       ),
     ],
   },
@@ -255,6 +262,70 @@ const screens: Screen[] = [
         variant: 'info',
         text: 'Bạn đã bỏ qua phần phòng. Hãy cấu hình phòng và giá trong Thiết lập quán.',
       },
+      buttons({ label: 'Vào quản lý chi nhánh', goto: 'account-home/ACC-01' }),
+    ],
+  },
+  {
+    ...inApp(actor),
+    id: 'BR-03T',
+    title: 'Chọn gói cho chi nhánh đặt bàn',
+    entryPoint: 'BR-02 → Tiếp tục đặt bàn',
+    objective: 'Chọn gói riêng cho chi nhánh đặt bàn.',
+    visibleData: ['Loại cơ sở, gói, thời hạn, giới hạn nhân sự và giá'],
+    primaryAction: 'Chọn gói → BR-04T',
+    nextScreen: 'BR-04T',
+    layout: [
+      bar('Chọn gói'),
+      { type: 'stepper', steps: tableSteps, current: 1 },
+      { type: 'keyValue', rows: [{ label: businessType, value: 'Đặt bàn' }] },
+      planCards(undefined, ['BASIC']),
+      { type: 'field', kind: 'radio', label: 'Cách thanh toán khi mua theo năm', value: 'Trả theo tháng (12 kỳ)', options: ['Trả cả năm một lần', 'Trả theo tháng (12 kỳ)'] },
+      buttons(
+        { label: 'Chọn gói BASIC', goto: 'BR-04T', carryFields: branchFields },
+        { label: 'Quay lại', variant: 'secondary', goto: 'BR-02', carryFields: branchFields },
+      ),
+    ],
+  },
+  {
+    ...inApp(actor),
+    id: 'BR-04T',
+    title: 'Tầng và bàn ban đầu',
+    entryPoint: 'BR-03T → Chọn gói',
+    objective: 'Tùy chọn thiết lập bàn trước khi tạo chi nhánh.',
+    visibleData: ['Số tầng, tên bàn, tầng, sức chứa và ảnh tùy chọn'],
+    primaryAction: 'Tạo chi nhánh → BR-05T',
+    nextScreen: 'BR-05T',
+    layout: [
+      bar('Tầng và bàn'),
+      { type: 'stepper', steps: tableSteps, current: 2 },
+      { type: 'field', kind: 'input', label: 'Số tầng (tuỳ chọn)' },
+      { type: 'field', kind: 'input', label: 'Tên bàn (tuỳ chọn)', placeholder: 'Bàn 01' },
+      { type: 'field', kind: 'input', label: 'Tầng (tuỳ chọn)' },
+      { type: 'field', kind: 'input', label: 'Sức chứa (tuỳ chọn)' },
+      { type: 'text', text: 'Tối đa 5 ảnh mỗi bàn. Hóa đơn cơ sở đặt bàn chỉ tính tiền món.', muted: true },
+      buttons(
+        { label: 'Tạo chi nhánh', goto: 'BR-05T', carryFields: branchFields },
+        { label: 'Quay lại', variant: 'secondary', goto: 'BR-03T', carryFields: branchFields },
+      ),
+    ],
+  },
+  {
+    ...inApp(actor),
+    id: 'BR-05T',
+    title: 'Chi nhánh đặt bàn đã được tạo',
+    entryPoint: 'BR-04T → Tạo chi nhánh',
+    objective: 'Xem kết quả tạo chi nhánh đặt bàn.',
+    visibleData: ['Tên chi nhánh, loại cơ sở, gói và trạng thái'],
+    primaryAction: 'Vào quản lý chi nhánh',
+    nextScreen: 'account-home/ACC-01',
+    layout: [
+      bar('Đã tạo chi nhánh', false),
+      { type: 'alert', variant: 'success', text: 'Chi nhánh đang hoạt động. Chờ Blink hậu kiểm.' },
+      { type: 'keyValue', rows: [
+        { label: 'Tên chi nhánh', value: 'BIZ000125', fromField: 'Tên chi nhánh', fallbackWhenBlank: true },
+        { label: businessType, value: 'Đặt bàn' },
+        { label: 'Gói', value: 'BASIC' },
+      ] },
       buttons({ label: 'Vào quản lý chi nhánh', goto: 'account-home/ACC-01' }),
     ],
   },
@@ -301,13 +372,13 @@ const screens: Screen[] = [
 
 export const karaokeBranchCreation: Flow = {
   id: 'karaoke-branch-creation',
-  title: 'Tạo chi nhánh Karaoke',
+  title: 'Tạo chi nhánh',
   role: 'karaoke-owner',
   section: 'branch-plan',
   summary:
     'Owner tạo thêm một chi nhánh độc lập qua ba bước: thông tin và ảnh, gói riêng, tầng và phòng tuỳ chọn. Bấm Tạo chi nhánh là tạo thành công ngay; chi nhánh hoạt động và chờ hậu kiểm.',
-  actors: ['Owner Karaoke'],
+  actors: ['Chủ cơ sở'],
   environments: ['FLUTTER_APP'],
   screens,
-  source: 'docs/wireframes/karaoke-owner/karaoke-branch-creation.md',
+  source: 'docs/wireframes/blink/businesses-and-branches/owner/business-branch-creation.md',
 };

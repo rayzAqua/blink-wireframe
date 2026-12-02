@@ -171,6 +171,7 @@ const screens: Screen[] = [
         value: 'Tắt tại cơ sở',
         options: ['Về mặc định của Blink', 'Tắt tại cơ sở'],
       },
+      { type: 'field', kind: 'checkbox', label: 'Khoá quyền bị tắt tại cơ sở', helper: 'Chỉ chủ cơ sở có thể khóa hoặc gỡ khóa.' },
       { type: 'heading', text: 'Quyền không chỉnh được' },
       {
         type: 'field',
@@ -372,5 +373,5 @@ export const karaokeRolePermissions: Flow = {
   actors: ['Owner', 'Quản lý chi nhánh'],
   environments: ['FLUTTER_APP'],
   screens,
-  source: 'docs/wireframes/karaoke-owner/karaoke-role-permissions.md',
+  source: 'docs/wireframes/blink/roles/owner/business-role-permissions.md',
 };

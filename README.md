@@ -1,3 +1,9 @@
+# Nexlink Blink Wireframe
+
+Browse the [wireframe documentation](docs/wireframes/README.md) for Blink,
+Admin and Cashier. The index records the backend version used for the
+documentation and links to the business rules and API references.
+
 # React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.

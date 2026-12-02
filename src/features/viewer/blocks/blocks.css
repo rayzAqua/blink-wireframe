@@ -282,3 +282,11 @@
   cursor: pointer;
   font: inherit;
 }
+
+.blocks__image {
+  display: block;
+  inline-size: 10rem;
+  max-inline-size: 100%;
+  height: auto;
+  margin-inline: auto;
+}

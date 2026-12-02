@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import {
   Alert,
@@ -23,22 +23,41 @@ import {
   Textarea,
 } from '../../../shared/ui';
 import type { Block, ButtonSpec, Screen } from '../../../domain/types';
+import { actionDisabled, totalVnd } from '../../../domain/preview-actions';
 import { renderIcon } from './icons';
 
 export interface BlockContext {
   screen: Screen;
-  go: (target: string) => void;
+  flowId: string;
+  go: (target: string, fields?: Record<string, string>) => void;
+  canGoBack: boolean;
+  goBack: () => void;
+  checks: Record<string, boolean>;
+  fields: Record<string, string>;
+  setField: (label: string, value: string) => void;
+  setCheck: (label: string, checked: boolean) => void;
 }
 
-const noop = () => undefined;
+const currency = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' });
 
-function Buttons({
+function rowValue(row: Extract<Block, { type: 'keyValue' }>['rows'][number], fields: Record<string, string>) {
+  if (!row.totalOf?.length) {
+    const field = row.fromField ? fields[row.fromField] : undefined;
+    return field === undefined || (row.fallbackWhenBlank && !field.trim()) ? row.value : field;
+  }
+  if (row.totalOf.every(label => fields[label] === undefined)) return row.value;
+  const total = totalVnd(row.totalOf.map(label => fields[label]));
+  return total === undefined ? '—' : currency.format(total);
+}
+
+export function Buttons({
   buttons,
   ctx,
 }: {
   buttons: ButtonSpec[];
   ctx: BlockContext;
 }) {
+  const [feedback, setFeedback] = useState('');
   return (
     <div className="blocks__actions">
       {buttons.map((button, index) => (
@@ -46,11 +65,36 @@ function Buttons({
           key={`${button.label}-${index}`}
           variant={button.variant ?? (index === 0 ? 'primary' : 'secondary')}
           fullWidth
-          onClick={() => button.goto && ctx.go(button.goto)}
+          disabled={actionDisabled(button, ctx.fields, ctx.checks)}
+          title={!button.goto && !button.feedback && !button.copyText ? 'Chỉ minh họa' : undefined}
+          onClick={async () => {
+            if (button.copyText) {
+              try {
+                await navigator.clipboard.writeText(button.copyText);
+                setFeedback(button.feedback ?? 'Đã sao chép dữ liệu mẫu.');
+              } catch {
+                setFeedback('Không thể sao chép tự động. Hãy chọn và sao chép giá trị hiển thị.');
+              }
+              return;
+            }
+            const sameScreen = button.goto === ctx.screen.id || button.goto === `${ctx.flowId}/${ctx.screen.id}`;
+            if (button.feedback || sameScreen) {
+              setFeedback(button.feedback ?? 'Màn hình mẫu đã được kiểm tra lại.');
+            }
+            if (button.goto && !sameScreen) {
+              const fields = button.carryFields &&
+                Object.fromEntries(
+                  button.carryFields.filter(label => Object.hasOwn(ctx.fields, label))
+                    .map(label => [label, ctx.fields[label]]),
+                );
+              ctx.go(button.goto, fields);
+            }
+          }}
         >
           {button.label}
         </Button>
       ))}
+      {feedback && <p role="status" className="blocks__muted">{feedback}</p>}
     </div>
   );
 }
@@ -68,8 +112,10 @@ export function BlockView({
       const isPublic = ctx.screen.environment === 'WEB_PUBLIC';
       return (
         <header className="blocks__app-bar">
-          {block.back && !isPublic && (
-            <ChevronLeft size={20} aria-label="Quay lại" />
+          {block.back && !isPublic && ctx.canGoBack && (
+            <Button variant="ghost" size="sm" aria-label="Quay lại màn trước" onClick={ctx.goBack}>
+              <ChevronLeft size={20} aria-hidden="true" />
+            </Button>
           )}
           <h2 className="blocks__app-bar-title">{block.title}</h2>
           {!isPublic &&
@@ -194,6 +240,8 @@ export function BlockView({
         <div className="blocks__profile">{content}</div>
       );
     }
+    case 'image':
+      return <img className="blocks__image" src={new URL(block.src, new URL(import.meta.env.BASE_URL, window.location.origin)).href} alt={block.alt} />;
     case 'heading':
       return <h3 className="blocks__heading">{block.text}</h3>;
     case 'text':
@@ -209,7 +257,7 @@ export function BlockView({
             {block.rows.map((row) => (
               <div key={row.label} className="blocks__kv-row">
                 <span className="blocks__muted">{row.label}</span>
-                <span className="blocks__kv-value">{row.value}</span>
+                <span className="blocks__kv-value">{rowValue(row, ctx.fields)}</span>
               </div>
             ))}
           </CardBody>
@@ -242,16 +290,20 @@ export function BlockView({
         </ListGroup>
       );
     case 'field':
-      return <FieldView block={block} />;
+      return <FieldView block={block} ctx={ctx} />;
     case 'tabs':
       return (
         <Tabs
           fullWidth
           value={String(block.active)}
-          onChange={noop}
+          onChange={(index) => {
+            const target = block.targets?.[Number(index)];
+            if (target) ctx.go(target);
+          }}
           items={block.items.map((label, index) => ({
             value: String(index),
             label,
+            disabled: index !== block.active && !block.targets?.[index],
           }))}
         />
       );
@@ -376,47 +428,58 @@ function badgeVariant(
     : 'neutral';
 }
 
-function FieldView({ block }: { block: Extract<Block, { type: 'field' }> }) {
+function FieldView({ block, ctx }: { block: Extract<Block, { type: 'field' }>; ctx: BlockContext }) {
+  const checked = ctx.checks[block.label] ?? Boolean(block.checked);
+  const setChecked = (value: boolean) => ctx.setCheck(block.label, value);
+  const value = ctx.fields[block.label] ?? '';
+  const setValue = (next: string) => ctx.setField(block.label, next);
+
   switch (block.kind) {
     case 'textarea':
       return (
         <Textarea
           label={block.label}
-          defaultValue={block.value}
+          value={value}
+          disabled={block.disabled}
+          onChange={(event) => setValue(event.target.value)}
           placeholder={block.placeholder}
           helperText={block.helper}
           error={block.error}
-          readOnly
         />
       );
     case 'select':
       return (
         <Select
           label={block.label}
-          defaultValue={block.value}
+          value={value}
+          disabled={block.disabled}
+          onChange={(event) => setValue(event.target.value)}
           helperText={block.helper}
           error={block.error}
           options={(block.options ?? [block.value ?? '']).map((option) => ({
             value: option,
             label: option,
+            disabled: block.disabledOptions?.includes(option),
           }))}
         />
       );
     case 'switch':
       return (
         <Switch
-          checked={Boolean(block.checked)}
-          onChange={noop}
+          checked={checked}
+          onChange={setChecked}
           label={block.label}
+          disabled={block.disabled}
           description={block.helper}
         />
       );
     case 'checkbox':
       return (
         <Checkbox
-          checked={Boolean(block.checked)}
-          onChange={noop}
+          checked={checked}
+          onChange={setChecked}
           label={block.label}
+          disabled={block.disabled}
           description={block.helper}
         />
       );
@@ -426,11 +489,12 @@ function FieldView({ block }: { block: Extract<Block, { type: 'field' }> }) {
           <p className="blocks__field-label">{block.label}</p>
           <RadioGroup
             name={block.label}
-            value={block.value ?? ''}
-            onChange={noop}
+            value={value}
+            onChange={setValue}
             options={(block.options ?? []).map((option) => ({
               value: option,
               label: option,
+              disabled: block.disabled || block.disabledOptions?.includes(option),
             }))}
           />
         </div>
@@ -438,12 +502,14 @@ function FieldView({ block }: { block: Extract<Block, { type: 'field' }> }) {
     default:
       return (
         <Input
+          type={block.inputType}
           label={block.label}
-          defaultValue={block.value}
+          value={value}
+          disabled={block.disabled}
+          onChange={(event) => setValue(event.target.value)}
           placeholder={block.placeholder}
           helperText={block.helper}
           error={block.error}
-          readOnly
         />
       );
   }

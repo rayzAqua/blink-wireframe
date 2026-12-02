@@ -49,11 +49,11 @@ export const PLANS: PlanFact[] = [
 
 /**
  * One card per plan with the monthly price, the yearly price, the staff limit and Max360.
- * Only plans named in `selectable` can be tapped (they lead to `goto`).
+ * Only plans named in `selectable` can link to `goto`, when provided.
  */
 /** `only` limits the cards to the named plans, for example the plans above the current one. */
 export function planCards(
-  goto: string,
+  goto: string | undefined,
   selectable: readonly string[] = PLANS.map((p) => p.name),
   only: readonly string[] = PLANS.map((p) => p.name),
 ): Block {

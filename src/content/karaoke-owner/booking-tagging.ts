@@ -1,10 +1,17 @@
-import type { Flow, Screen } from '../../domain/types.ts';
+import type { Block, Flow, Screen } from '../../domain/types.ts';
 import { bar, buttons, inApp } from '../helpers.ts';
 
 const manage = {
   environment: 'REACT_PWA' as const,
   actor: 'Owner hoặc Manager',
 };
+
+const orderTabs = (active: number): Block => ({
+  type: 'tabs',
+  items: ['Tất cả', 'Khách quen', 'Chưa có nhãn'],
+  active,
+  targets: ['TAG-05', 'TAG-09', 'TAG-10'].map((target, index) => index === active ? undefined : target),
+});
 
 const screens: Screen[] = [
   {
@@ -24,7 +31,7 @@ const screens: Screen[] = [
     nextScreen: 'TAG-02',
     layout: [
       bar('Nhãn đơn'),
-      { type: 'tabs', items: ['Đang dùng', 'Đã ngừng dùng'], active: 0 },
+      { type: 'tabs', items: ['Đang dùng', 'Đã ngừng dùng'], active: 0, targets: [undefined, 'TAG-11'] },
       {
         type: 'cardList',
         items: [
@@ -194,11 +201,7 @@ const screens: Screen[] = [
     errorsOrOutcomes: ['Không mở màn hình Admin Audit cho nhân sự cơ sở'],
     layout: [
       bar('Đơn', true, ['search']),
-      {
-        type: 'tabs',
-        items: ['Tất cả', 'Khách quen', 'Chưa có nhãn'],
-        active: 1,
-      },
+      orderTabs(0),
       {
         type: 'cardList',
         items: [
@@ -220,6 +223,53 @@ const screens: Screen[] = [
           },
         ],
       },
+    ],
+  },
+  {
+    ...inApp('Nhân sự có quyền xem đơn'),
+    id: 'TAG-09',
+    title: 'Đơn gắn nhãn Khách quen',
+    entryPoint: 'Danh sách đơn → Khách quen',
+    objective: 'Chỉ xem đơn đang gắn nhãn đã chọn.',
+    visibleData: ['Đơn #1024 và nhãn Khách quen'],
+    primaryAction: 'Chọn nhãn cho đơn → TAG-04',
+    nextScreen: 'TAG-04',
+    layout: [
+      bar('Đơn'),
+      orderTabs(1),
+      { type: 'cardList', items: [
+        { icon: 'tag', title: 'Đơn #1024 · Phòng 101', subtitle: 'Khách quen', badge: 'Đã xác nhận', tone: 'success', goto: 'TAG-04' },
+      ] },
+    ],
+  },
+  {
+    ...inApp('Nhân sự có quyền xem đơn'),
+    id: 'TAG-10',
+    title: 'Đơn chưa có nhãn',
+    entryPoint: 'Danh sách đơn → Chưa có nhãn',
+    objective: 'Xem đơn chưa được gắn nhãn.',
+    visibleData: ['Trạng thái danh sách đơn chưa có nhãn'],
+    primaryAction: 'Xem tất cả → TAG-05',
+    nextScreen: 'TAG-05',
+    layout: [
+      bar('Đơn'),
+      orderTabs(2),
+      { type: 'empty', title: 'Không có đơn nào chưa gắn nhãn', actionLabel: 'Xem tất cả', goto: 'TAG-05' },
+    ],
+  },
+  {
+    ...manage,
+    id: 'TAG-11',
+    title: 'Nhãn đã ngừng dùng',
+    entryPoint: 'Nhãn đơn → Đã ngừng dùng',
+    objective: 'Xem danh sách nhãn không còn được dùng để gắn vào đơn.',
+    visibleData: ['Danh sách nhãn đã ngừng dùng'],
+    primaryAction: 'Xem nhãn đang dùng → TAG-01',
+    nextScreen: 'TAG-01',
+    layout: [
+      bar('Nhãn đơn'),
+      { type: 'tabs', items: ['Đang dùng', 'Đã ngừng dùng'], active: 1, targets: ['TAG-01', undefined] },
+      { type: 'empty', title: 'Chưa có nhãn ngừng dùng' },
     ],
   },
   {
@@ -315,5 +365,5 @@ export const bookingTagging: Flow = {
   actors: ['Owner', 'Manager', 'Nhân sự có quyền gắn nhãn', 'Khách đặt phòng'],
   environments: ['REACT_PWA', 'FLUTTER_APP', 'WEB_PUBLIC'],
   screens,
-  source: 'docs/wireframes/karaoke-owner/booking-tagging.md',
+  source: 'docs/wireframes/blink/booking-creation/owner/booking-tagging.md',
 };

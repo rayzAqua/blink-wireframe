@@ -15,7 +15,7 @@ export type SectionId =
 export type AccessKind = 'public-link' | 'transition' | 'app';
 export type Tone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
 
-export type RoleId = 'karaoke-owner' | 'blink-admin';
+export type RoleId = 'karaoke-owner' | 'blink-admin' | 'blink-staff' | 'cashier' | 'blink-common' | 'collaborator';
 
 export interface Role {
   id: RoleId;
@@ -38,6 +38,7 @@ export interface Screen {
   auditNote?: string;
   /** Drawn as a real wireframe when present; otherwise the generic mockup is used. */
   layout?: Block[];
+  previewTimeout?: { afterMs: number; goto: string };
 }
 
 export interface Flow {
@@ -66,6 +67,15 @@ export interface ListRowSpec {
 
 export interface ButtonSpec {
   label: string;
+  requiresChecked?: string[];
+  requiresFilled?: string[];
+  requiresMoney?: string[];
+  requiresReasonForZero?: { amount: string; reason: string };
+  requiresSelection?: { field: string; value: string };
+  requiresFilledWhen?: { field: string; value: string; required: string };
+  feedback?: string;
+  copyText?: string;
+  carryFields?: string[];
   variant?: 'primary' | 'secondary' | 'danger' | 'ghost';
   goto?: string;
 }
@@ -100,22 +110,26 @@ export type Block =
       verified?: boolean;
       goto?: string;
     }
+  | { type: 'image'; src: string; alt: string }
   | { type: 'heading'; text: string }
   | { type: 'text'; text: string; muted?: boolean }
-  | { type: 'keyValue'; rows: { label: string; value: string }[] }
+  | { type: 'keyValue'; rows: { label: string; value: string; totalOf?: string[]; fromField?: string; fallbackWhenBlank?: boolean }[] }
   | { type: 'listGroup'; label?: string; rows: ListRowSpec[] }
   | {
       type: 'field';
       kind: 'input' | 'textarea' | 'select' | 'switch' | 'checkbox' | 'radio';
       label: string;
+      inputType?: 'text' | 'password' | 'tel' | 'number' | 'date';
       value?: string;
       placeholder?: string;
       helper?: string;
       error?: string;
       options?: string[];
+      disabledOptions?: string[];
+      disabled?: boolean;
       checked?: boolean;
     }
-  | { type: 'tabs'; items: string[]; active: number }
+  | { type: 'tabs'; items: string[]; active: number; targets?: (string | undefined)[] }
   | { type: 'stepper'; steps: string[]; current: number }
   | { type: 'progress'; label?: string; value: number }
   | {

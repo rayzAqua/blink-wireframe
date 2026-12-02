@@ -16,6 +16,13 @@ const planCard = (status: string): Block => ({
   goto: 'SUB-01',
 });
 
+const requestTabs = (active: number): Block => ({
+  type: 'tabs',
+  items: ['Chờ xử lý', 'Bị từ chối', 'Đã duyệt'],
+  active,
+  targets: ['SUB-05', 'SUB-10', 'SUB-11'].map((target, index) => index === active ? undefined : target),
+});
+
 const screens: Screen[] = [
   {
     ...inApp(actor),
@@ -218,11 +225,7 @@ const screens: Screen[] = [
     ],
     layout: [
       bar('Yêu cầu nâng cấp'),
-      {
-        type: 'tabs',
-        items: ['Chờ xử lý', 'Bị từ chối', 'Đã duyệt'],
-        active: 0,
-      },
+      requestTabs(0),
       {
         type: 'keyValue',
         rows: [
@@ -381,6 +384,47 @@ const screens: Screen[] = [
     ],
   },
   {
+    ...inApp(actor),
+    id: 'SUB-10',
+    title: 'Yêu cầu nâng cấp bị từ chối',
+    entryPoint: 'Yêu cầu nâng cấp → Bị từ chối',
+    objective: 'Xem lý do và tạo yêu cầu mới khi cần.',
+    visibleData: ['Gói đề nghị, ngày xử lý và lý do từ chối'],
+    primaryAction: 'Tạo yêu cầu mới → SUB-02',
+    nextScreen: 'SUB-02',
+    layout: [
+      bar('Yêu cầu nâng cấp'),
+      requestTabs(1),
+      { type: 'keyValue', rows: [
+        { label: 'Gói đề nghị', value: 'Pro Max' },
+        { label: 'Ngày xử lý', value: '05/11/2026' },
+      ] },
+      { type: 'alert', variant: 'warning', title: 'Yêu cầu bị từ chối', text: 'Chưa đối chiếu được khoản thanh toán.' },
+      buttons({ label: 'Tạo yêu cầu mới', goto: 'SUB-02' }),
+    ],
+  },
+  {
+    ...inApp(actor),
+    id: 'SUB-11',
+    title: 'Yêu cầu nâng cấp đã được duyệt',
+    entryPoint: 'Yêu cầu nâng cấp → Đã duyệt',
+    objective: 'Xem gói, chu kỳ và kỳ đã được xác nhận.',
+    visibleData: ['Gói, chu kỳ, ngày áp dụng và trạng thái thu'],
+    primaryAction: 'Xem lịch sử gói → SUB-08',
+    nextScreen: 'SUB-08',
+    layout: [
+      bar('Yêu cầu nâng cấp'),
+      requestTabs(2),
+      { type: 'alert', variant: 'success', text: 'Blink Admin đã xác nhận thu.' },
+      { type: 'keyValue', rows: [
+        { label: 'Gói được duyệt', value: 'Pro Max' },
+        { label: 'Chu kỳ', value: 'Năm · trả theo tháng' },
+        { label: 'Ngày áp dụng', value: '01/12/2026' },
+      ] },
+      buttons({ label: 'Xem lịch sử gói', goto: 'SUB-08' }),
+    ],
+  },
+  {
     ...admin,
     id: 'ADM-01',
     title: 'Danh sách yêu cầu gói từ cơ sở',
@@ -393,6 +437,14 @@ const screens: Screen[] = [
     ],
     primaryAction: 'Xem chi tiết → ADM-02',
     nextScreen: 'ADM-02',
+    layout: [
+      bar('Yêu cầu gói từ cơ sở'),
+      { type: 'field', kind: 'select', label: 'Trạng thái', options: ['Chờ xử lý', 'Đã duyệt', 'Đã từ chối', 'Đã rút'] },
+      { type: 'field', kind: 'input', label: 'Tìm cơ sở' },
+      { type: 'table', columns: ['Cơ sở', 'Người gửi', 'Gói yêu cầu', 'Kỳ', 'Trạng thái'],
+        rows: [['Nhà hàng An Phú', 'Nguyễn An', 'Pro', '1 tháng', 'Chờ xử lý']] },
+      buttons({ label: 'Mở yêu cầu của Nhà hàng An Phú', goto: 'ADM-02' }),
+    ],
   },
   {
     ...admin,
@@ -410,6 +462,22 @@ const screens: Screen[] = [
     primaryAction: 'Duyệt và kích hoạt → ADM-01',
     secondaryActions: ['Từ chối → ADM-03'],
     nextScreen: 'ADM-01',
+    layout: [
+      bar('Chi tiết yêu cầu gói'),
+      { type: 'keyValue', rows: [
+        { label: 'Cơ sở', value: 'Nhà hàng An Phú' },
+        { label: 'Gói hiện tại', value: 'BASIC' },
+        { label: 'Gói yêu cầu', value: 'Pro · hàng tháng' },
+        { label: 'Giá kỳ này', value: '5.000.000 ₫' },
+        { label: 'Phí vượt nhân sự', value: '0 ₫' },
+        { label: 'Tổng phải thu', value: '5.000.000 ₫' },
+      ] },
+      { type: 'field', kind: 'checkbox', label: 'Tôi xác nhận đã thu các khoản hiển thị' },
+      buttons(
+        { label: 'Duyệt và kích hoạt', goto: 'ADM-01', requiresChecked: ['Tôi xác nhận đã thu các khoản hiển thị'] },
+        { label: 'Từ chối', variant: 'danger', goto: 'ADM-03' },
+      ),
+    ],
     errorsOrOutcomes: [
       'Mất kết nối sau khi bấm: tải lại kết quả trước khi gửi lại',
       'Yêu cầu đã đổi: báo "Yêu cầu đã thay đổi", tải lại',
@@ -426,6 +494,15 @@ const screens: Screen[] = [
     userInput: ['Lý do'],
     primaryAction: 'Gửi từ chối → ADM-01',
     nextScreen: 'ADM-01',
+    layout: [
+      bar('Từ chối yêu cầu gói'),
+      { type: 'text', text: 'Gói hiện tại vẫn tiếp tục theo vòng đời đã áp dụng.' },
+      { type: 'field', kind: 'textarea', label: 'Lý do bắt buộc' },
+      buttons(
+        { label: 'Gửi từ chối', variant: 'danger', goto: 'ADM-01', requiresFilled: ['Lý do bắt buộc'] },
+        { label: 'Quay lại', variant: 'secondary', goto: 'ADM-02' },
+      ),
+    ],
   },
 ];
 
@@ -439,5 +516,5 @@ export const subscriptionsOwnerManagement: Flow = {
   actors: ['Owner Karaoke', 'Blink Admin'],
   environments: ['FLUTTER_APP', 'ADMIN_UI'],
   screens,
-  source: 'docs/wireframes/karaoke-owner/subscriptions-owner-management.md',
+  source: 'docs/wireframes/blink/businesses-and-branches/owner/subscriptions-owner-management.md',
 };

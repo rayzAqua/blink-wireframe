@@ -225,7 +225,7 @@ const screens: Screen[] = [
         options: ['Phòng 101', 'Phòng 102'],
       },
       buttons(
-        { label: 'Chọn phòng này' },
+        { label: 'Chọn phòng này', feedback: 'Bản xem trước đã ghi nhận phòng được chọn.' },
         { label: 'Quay lại', variant: 'secondary', goto: 'AVL-01' },
       ),
     ],
@@ -278,5 +278,5 @@ export const karaokeRoomAvailability: Flow = {
   actors: ['Owner', 'Manager hoặc người có quyền cấu hình phòng'],
   environments: ['FLUTTER_APP'],
   screens,
-  source: 'docs/wireframes/karaoke-owner/karaoke-room-availability.md',
+  source: 'docs/wireframes/blink/rooms-and-pricing/owner/business-room-availability.md',
 };

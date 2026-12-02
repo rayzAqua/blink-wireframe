@@ -56,9 +56,9 @@ const screens: Screen[] = [
       {
         type: 'listGroup',
         rows: [
-          { icon: 'pencil', title: 'Sửa hồ sơ công việc' },
+          { icon: 'pencil', title: 'Sửa hồ sơ công việc', goto: 'karaoke-staff-management/STF-03' },
           { icon: 'user-cog', title: 'Phân quyền', goto: 'PRM-02' },
-          { icon: 'user-x', title: 'Tạm dừng hoặc kết thúc' },
+          { icon: 'user-x', title: 'Tạm dừng hoặc kết thúc', goto: 'karaoke-staff-management/STF-06' },
         ],
       },
     ],
@@ -138,15 +138,17 @@ const screens: Screen[] = [
         label: 'Xem hồ sơ danh tính',
         value: 'Theo vai trò',
         options: ['Theo vai trò', 'Cấp thêm'],
+        disabledOptions: ['Cấp thêm'],
         helper: 'Bạn không được cấp quyền này.',
       },
+      { type: 'field', kind: 'checkbox', label: 'Khoá quyền chặn riêng', disabled: true, helper: 'Chỉ chủ cơ sở có thể khóa hoặc gỡ khóa.' },
       {
         type: 'alert',
         variant: 'info',
         text: 'Thay đổi có hiệu lực ngay ở thao tác tiếp theo của nhân sự, không cần đăng nhập lại.',
       },
       buttons(
-        { label: 'Tiếp tục', goto: 'PRM-04' },
+        { label: 'Tiếp tục', goto: 'PRM-04', requiresSelection: { field: 'Huỷ đơn đặt phòng', value: 'Theo vai trò' }, carryFields: ['Huỷ đơn đặt phòng', 'Lý do (bắt buộc)'] },
         { label: 'Huỷ', variant: 'secondary', goto: 'PRM-02' },
       ),
     ],
@@ -177,8 +179,8 @@ const screens: Screen[] = [
         type: 'keyValue',
         rows: [
           { label: 'Cấp thêm', value: '0 quyền' },
-          { label: 'Chặn', value: '1 quyền' },
-          { label: 'Trả về theo vai trò', value: '0 quyền' },
+          { label: 'Chặn', value: '0 quyền' },
+          { label: 'Trả về theo vai trò', value: '1 quyền · Huỷ đơn đặt phòng' },
         ],
       },
       {
@@ -195,9 +197,9 @@ const screens: Screen[] = [
         text: 'Lựa chọn và lý do vẫn được giữ. Bấm Thử lại để lưu.',
       },
       buttons(
-        { label: 'Lưu thay đổi', goto: 'PRM-05' },
-        { label: 'Thử lại', variant: 'ghost', goto: 'PRM-05' },
-        { label: 'Quay lại chỉnh', variant: 'secondary', goto: 'PRM-03' },
+        { label: 'Lưu thay đổi', goto: 'PRM-05', requiresFilled: ['Lý do (bắt buộc)'] },
+        { label: 'Thử lại', variant: 'ghost', goto: 'PRM-05', requiresFilled: ['Lý do (bắt buộc)'] },
+        { label: 'Quay lại chỉnh', variant: 'secondary', goto: 'PRM-03', carryFields: ['Huỷ đơn đặt phòng', 'Lý do (bắt buộc)'] },
       ),
     ],
   },
@@ -207,10 +209,9 @@ const screens: Screen[] = [
     title: 'Đã cập nhật quyền',
     entryPoint: 'PRM-04 hoặc PRM-07 thành công',
     objective:
-      'Báo thành công, số quyền thay đổi và nhân sự đã nhận thông báo hay chưa; thay đổi vẫn có hiệu lực nếu thông báo chưa gửi được.',
+      'Xác nhận cập nhật quyền có hiệu lực ngay.',
     visibleData: [
-      'Số quyền cấp thêm, bị chặn, trả về theo vai trò',
-      '"Nhân sự đã nhận thông báo" hoặc "Chưa gửi được thông báo cho nhân sự"',
+      'Trạng thái cập nhật quyền',
     ],
     primaryAction: 'Xong → PRM-02',
     nextScreen: 'PRM-02',
@@ -220,12 +221,7 @@ const screens: Screen[] = [
         type: 'alert',
         variant: 'success',
         title: 'Đã cập nhật quyền',
-        text: '1 quyền bị chặn. Nhân sự đã nhận thông báo.',
-      },
-      {
-        type: 'alert',
-        variant: 'warning',
-        text: 'Chưa gửi được thông báo cho nhân sự. Thay đổi vẫn có hiệu lực.',
+        text: 'Quyền mới có hiệu lực ngay.',
       },
       buttons({ label: 'Xong', goto: 'PRM-02' }),
     ],
@@ -272,7 +268,7 @@ const screens: Screen[] = [
       bar('Đặt lại quyền'),
       {
         type: 'text',
-        text: 'Mọi quyền cấp thêm và quyền bị chặn sẽ bị xoá; nhân sự dùng đúng quyền theo vai trò.',
+        text: 'Các quyền riêng có thể đặt lại sẽ được xoá. Quyền bị chủ cơ sở khóa vẫn có hiệu lực nếu bạn không có quyền gỡ khóa.',
       },
       {
         type: 'field',
@@ -281,7 +277,7 @@ const screens: Screen[] = [
         placeholder: '1 đến 500 ký tự',
       },
       buttons(
-        { label: 'Đặt lại', variant: 'danger', goto: 'PRM-05' },
+        { label: 'Đặt lại', variant: 'danger', goto: 'PRM-05', requiresFilled: ['Lý do (bắt buộc)'] },
         { label: 'Huỷ', variant: 'secondary', goto: 'PRM-02' },
       ),
     ],
@@ -360,5 +356,5 @@ export const karaokeStaffPermissions: Flow = {
   ],
   environments: ['FLUTTER_APP'],
   screens,
-  source: 'docs/wireframes/karaoke-owner/karaoke-staff-permissions.md',
+  source: 'docs/wireframes/blink/roles/owner/business-staff-permissions.md',
 };
