@@ -1,73 +1,187 @@
-import type { Flow } from '../../domain/types.ts';
+import type { Screen } from '../../domain/types.ts';
+import { action, adminFlow, adminScreen, details, field, note, reason, select, table } from './helpers.ts';
 
-export const appReleaseNotifications: Flow = {
-  id: 'app-release-notifications',
-  title: 'Cập nhật phiên bản & bảo trì ứng dụng',
-  role: 'blink-admin',
-  summary:
-    'Blink Admin tạo phiên bản & lên lịch bảo trì trên Admin UI; ứng dụng người dùng hiển thị popup chặn hoặc khuyến nghị cập nhật.',
-  actors: ['Blink Admin', 'Người dùng ứng dụng Blink'],
-  environments: ['ADMIN_UI', 'FLUTTER_APP', 'REACT_PWA'],
-  screens: [
-    {
-      id: 'REL-01',
-      title: 'Admin — Quản lý phiên bản app',
-      environment: 'ADMIN_UI',
-      actor: 'Blink Admin',
-      entryPoint: 'Quản trị hệ thống → Phiên bản ứng dụng',
-      objective:
-        'Quản lý ngưỡng phiên bản khuyến nghị/bắt buộc cập nhật theo từng nền tảng iOS, Android, Web.',
-      visibleData: [
-        'Nền tảng, phiên bản, build mới nhất, ngưỡng khuyến nghị/bắt buộc, trạng thái',
+const releaseFields = ['Nền tảng thiết bị', 'Phiên bản', 'Build mới nhất', 'Build khuyến nghị',
+  'Build bắt buộc', 'URL cửa hàng', 'Hiệu lực'];
+
+const appPreview = (screen: Screen): Screen => ({ ...screen, actor: 'Người dùng Blink', environment: 'FLUTTER_APP' });
+
+const release = adminFlow('app-release-notifications', 'Phiên bản ứng dụng và lịch bảo trì', 'notifications',
+  'Quản lý phiên bản và lịch bảo trì trong Admin. Màn người dùng là bàn giao dự kiến theo contract backend.', [
+    adminScreen({
+      id: 'REL-01', title: 'Phiên bản ứng dụng', entryPoint: 'Quản trị hệ thống → Phiên bản ứng dụng',
+      objective: 'Tra cứu phiên bản và ngưỡng build theo nền tảng.',
+      visibleData: ['Nền tảng', 'Phiên bản', 'Build mới nhất', 'Ngưỡng', 'Hiệu lực', 'Trạng thái'],
+      blocks: [select('Nền tảng', 'Tất cả', 'Android', 'iOS', 'Web'), select('Trạng thái', 'Tất cả', 'Bản nháp', 'Đã công bố', 'Đã hủy'),
+        table(['Nền tảng', 'Phiên bản', 'Build mới nhất', 'Khuyến nghị', 'Bắt buộc', 'Hiệu lực', 'Trạng thái'],
+          ['Android', '3.2.0', '320', '310', '290', '05/12/2026', 'Bản nháp'])],
+      actions: [action('Tạo hoặc sửa bản nháp', 'REL-02'), action('Lịch bảo trì', 'MNT-01', 'secondary')],
+    }),
+    adminScreen({
+      id: 'REL-02', title: 'Bản nháp phiên bản', entryPoint: 'Phiên bản ứng dụng → Tạo hoặc sửa bản nháp',
+      objective: 'Cấu hình ngưỡng cập nhật và xem trước tác động trên thiết bị.',
+      visibleData: ['Nền tảng', 'Build mới nhất', 'Ngưỡng build', 'Nội dung phát hành', 'Hiệu lực', 'Kết quả thử'],
+      blocks: [select('Nền tảng thiết bị', 'Android', 'iOS'), field('Phiên bản', '3.2.0'),
+        field('Build mới nhất', '320'), field('Build khuyến nghị', '310'), field('Build bắt buộc', '290'),
+        field('URL cửa hàng', 'https://store.example/blink', 'Bắt buộc trên iOS/Android.'),
+        field('Tiêu đề Có gì mới', 'Cải thiện tốc độ tải lịch'), { type: 'field', kind: 'textarea', label: 'Nội dung Có gì mới' },
+        field('Hiệu lực', '05/12/2026 08:00'), field('Build thử nghiệm', '280'),
+        note('Bản xem trước — chưa phát hành. Chỉ policy đã công bố và tới giờ hiệu lực mới xuất hiện ở lần kiểm tra tiếp theo.'),
+        details(['Kết quả thử', 'REQUIRED'], ['Tiêu đề trạng thái', 'Cần cập nhật để tiếp tục'],
+          ['Nội dung phiên bản 3.2.0', 'Cải thiện tốc độ tải lịch'], ['Nút minh họa', 'Cập nhật ngay'])],
+      actions: [{ ...action('Lưu bản nháp', 'REL-01'), requiresFilled: releaseFields },
+        { ...action('Xem lại để công bố hoặc hủy', 'REL-03', 'secondary'), requiresFilled: releaseFields, carryFields: releaseFields },
+        action('Mô phỏng build 280 · Bắt buộc', 'APP-01', 'ghost'),
+        action('Mô phỏng build 300 · Khuyến nghị', 'APP-02', 'ghost'),
+        action('Mô phỏng bản mới nhất · Có gì mới', 'APP-03', 'ghost'),
+        action('Mô phỏng build 315 · Tùy chọn', 'APP-07', 'ghost'),
+        action('Mô phỏng khi không có thông báo', 'APP-06', 'ghost'),
+        action('Mở biểu mẫu Web', 'REL-WEB', 'secondary')],
+      errorsOrOutcomes: ['Phiên bản đã công bố chỉ đọc. Preview có thể là REQUIRED, RECOMMENDED, OPTIONAL hoặc NONE.'],
+    }),
+    adminScreen({
+      id: 'REL-03', title: 'Xác nhận công bố hoặc hủy phiên bản', entryPoint: 'Bản nháp → Xem lại',
+      objective: 'Kiểm tra tác động theo từng ngưỡng build trước khi gửi.',
+      visibleData: ['Phiên bản', 'Build bắt buộc và khuyến nghị', 'Hiệu lực'],
+      blocks: [{ type: 'keyValue', rows: releaseFields.map((label, index) => ({
+        label, value: ['Android', '3.2.0', '320', '310', '290', 'https://store.example/blink', '05/12/2026 08:00'][index],
+        fromField: label,
+      })) }, select('Hành động', 'Công bố phiên bản', 'Hủy phiên bản'), reason()],
+      actions: [
+        { ...action('Xác nhận công bố', 'REL-04'), requiresFilled: ['Lý do'], requiresSelection: { field: 'Hành động', value: 'Công bố phiên bản' }, carryFields: releaseFields },
+        { ...action('Xác nhận hủy', 'REL-05', 'danger'), requiresFilled: ['Lý do'], requiresSelection: { field: 'Hành động', value: 'Hủy phiên bản' }, carryFields: releaseFields },
+        { ...action('Quay lại', 'REL-02', 'secondary'), carryFields: releaseFields },
       ],
-      primaryAction:
-        'Tạo bản phát hành mới (màn REL-02 chưa có trong bản wireframe này)',
-    },
-    {
-      id: 'MNT-01',
-      title: 'Admin — Quản lý lịch bảo trì',
-      environment: 'ADMIN_UI',
-      actor: 'Blink Admin',
-      entryPoint: 'Quản trị hệ thống → Lịch bảo trì',
-      objective:
-        'Tạo và công bố lịch bảo trì toàn hệ thống; không cho phép giờ bắt đầu muộn hơn giờ kết thúc.',
-      visibleData: [
-        'Tiêu đề, nội dung bảo trì, thời gian bắt đầu & kết thúc, trạng thái',
+      errorsOrOutcomes: ['Dữ liệu vừa được thay đổi: tải lại và kiểm tra trước khi gửi.'],
+    }),
+    adminScreen({
+      id: 'MNT-01', title: 'Lịch bảo trì', entryPoint: 'Quản trị hệ thống → Lịch bảo trì',
+      objective: 'Xem các lịch bảo trì và trạng thái.',
+      visibleData: ['Tiêu đề', 'Bắt đầu', 'Kết thúc', 'Trạng thái', 'Nội dung'],
+      blocks: [table(['Tiêu đề', 'Bắt đầu', 'Kết thúc', 'Trạng thái'],
+        ['Bảo trì tháng 12', '06/12 02:00', '06/12 03:00', 'Bản nháp']),
+        details(['Nội dung', 'Blink tạm dừng trong thời gian bảo trì hệ thống.'])],
+      actions: [action('Tạo hoặc sửa lịch', 'MNT-02'), action('Phiên bản ứng dụng', 'REL-01', 'secondary')],
+    }),
+    adminScreen({
+      id: 'MNT-02', title: 'Chỉnh lịch bảo trì', entryPoint: 'Lịch bảo trì → Tạo hoặc sửa lịch',
+      objective: 'Chọn thời gian và nội dung sẽ hiện cho người dùng.',
+      visibleData: ['Tiêu đề', 'Nội dung', 'Bắt đầu', 'Kết thúc'],
+      blocks: [field('Tiêu đề', 'Bảo trì tháng 12'), { type: 'field', kind: 'textarea', label: 'Nội dung', value: 'Blink tạm dừng để bảo trì hệ thống.' },
+        field('Bắt đầu', '06/12/2026 02:00'), field('Kết thúc', '06/12/2026 03:00')],
+      actions: [action('Lưu bản nháp', 'MNT-01'), action('Xem lại để công bố hoặc hủy', 'MNT-03', 'secondary'),
+        action('Xem thông báo sắp bảo trì', 'APP-04', 'ghost')],
+      errorsOrOutcomes: ['Giờ bắt đầu phải sớm hơn giờ kết thúc.', 'Đã kết thúc hoặc chồng lịch công bố: không thể công bố.'],
+    }),
+    adminScreen({
+      id: 'MNT-03', title: 'Xác nhận lịch bảo trì', entryPoint: 'Chỉnh lịch → Xem lại',
+      objective: 'Xác nhận thời gian ảnh hưởng toàn hệ thống.',
+      visibleData: ['Thời gian bảo trì', 'Phạm vi', 'Hành động'],
+      blocks: [details(['Thời gian', '06/12/2026 · 02:00–03:00'], ['Phạm vi', 'Toàn hệ thống']),
+        select('Hành động', 'Công bố lịch', 'Hủy lịch'), reason()],
+      actions: [
+        { ...action('Xác nhận công bố', 'MNT-04'), requiresFilled: ['Lý do'], requiresSelection: { field: 'Hành động', value: 'Công bố lịch' } },
+        { ...action('Xác nhận hủy', 'MNT-05', 'danger'), requiresFilled: ['Lý do'], requiresSelection: { field: 'Hành động', value: 'Hủy lịch' } },
+        action('Quay lại', 'MNT-02', 'secondary'),
       ],
-      primaryAction: 'Tạo lịch bảo trì mới',
-    },
-    {
-      id: 'APP-01',
-      title: 'Ứng dụng — Cập nhật bắt buộc',
-      environment: 'FLUTTER_APP',
-      actor: 'Người dùng ứng dụng',
-      entryPoint: 'Mở ứng dụng khi build hiện tại thấp hơn ngưỡng bắt buộc',
-      objective:
-        'Màn hình chặn hoàn toàn nghiệp vụ, hiển thị nội dung mới và nút "Cập nhật ngay" (không có nút bỏ qua).',
-      visibleData: [
-        'Phiên bản mới',
-        'Nội dung nâng cấp chính',
-        'Nút Cập nhật ngay',
-      ],
-      primaryAction: 'Cập nhật ngay',
-      nextScreen: 'Mở App Store / Google Play / Tải lại web',
-    },
-    {
-      id: 'APP-05',
-      title: 'Ứng dụng — Đang bảo trì hệ thống',
-      environment: 'FLUTTER_APP',
-      actor: 'Người dùng ứng dụng',
-      entryPoint: 'Mở ứng dụng trong khung giờ hệ thống đang bảo trì',
-      objective:
-        'Chặn nghiệp vụ, hiển thị nội dung bảo trì và thời gian dự kiến hoạt động lại; có nút "Kiểm tra lại".',
-      visibleData: [
-        'Tiêu đề bảo trì',
-        'Thời gian dự kiến xong',
-        'Nút Kiểm tra lại',
-      ],
-      primaryAction: 'Kiểm tra lại',
-      nextScreen: 'Tải lại trạng thái',
-    },
-  ],
-  source: 'docs/wireframes/blink-admin/app-release-notifications.md',
+      auditNote: 'Ghi công bố hoặc hủy vào Admin Audit.',
+    }),
+    ...(['Đã công bố', 'Đã hủy'] as const).flatMap((status, index) => [
+      adminScreen({
+        id: index === 0 ? 'REL-04' : 'REL-05', title: `Phiên bản · ${status}`,
+        entryPoint: 'Xác nhận phiên bản → Thành công',
+        objective: 'Kiểm tra kết quả thay đổi phiên bản.',
+        visibleData: ['Nền tảng', 'Phiên bản', 'Hiệu lực', 'Trạng thái'],
+        blocks: [details(['Trạng thái', status]), { type: 'keyValue', rows: [
+          { label: 'Nền tảng', value: 'Android', fromField: 'Nền tảng thiết bị' },
+          { label: 'Phiên bản', value: '3.2.0', fromField: 'Phiên bản' },
+          { label: 'Hiệu lực', value: '05/12/2026 08:00', fromField: 'Hiệu lực' },
+        ] }],
+        actions: [action('Về danh sách phiên bản', 'REL-01')],
+      }),
+      adminScreen({
+        id: index === 0 ? 'MNT-04' : 'MNT-05', title: `Lịch bảo trì · ${status}`,
+        entryPoint: 'Xác nhận lịch bảo trì → Thành công',
+        objective: 'Kiểm tra kết quả thay đổi lịch bảo trì.',
+        visibleData: ['Lịch', 'Thời gian', 'Trạng thái'],
+        blocks: [details(['Lịch', 'Bảo trì tháng 12'], ['Thời gian', '06/12/2026 · 02:00–03:00'], ['Trạng thái', status])],
+        actions: [action('Về danh sách lịch bảo trì', 'MNT-01')],
+      }),
+    ]),
+    appPreview(adminScreen({
+      id: 'APP-01', title: 'Cần cập nhật để tiếp tục', entryPoint: 'Khởi động dưới ngưỡng bắt buộc',
+      objective: 'Hướng người dùng đến cửa hàng ứng dụng. Trên Web sẽ tải lại website.',
+      visibleData: ['Phiên bản', 'Điểm mới'],
+      blocks: [note('Bàn giao dự kiến · Cập nhật bắt buộc'), details(['Phiên bản mới', '3.2.0'], ['Có gì mới', 'Tải lịch nhanh hơn'])],
+      actions: [{ label: 'Cập nhật ngay', variant: 'primary', feedback: 'Mở cửa hàng ứng dụng để cập nhật.' }],
+      errorsOrOutcomes: ['Không mở được liên kết: cho thử lại và hướng dẫn đến cửa hàng ứng dụng chính thức.'],
+    })),
+    appPreview(adminScreen({
+      id: 'APP-02', title: 'Có bản cập nhật mới', entryPoint: 'Khởi động dưới ngưỡng khuyến nghị',
+      objective: 'Khuyến nghị cập nhật và cho tiếp tục khi policy cho phép.',
+      visibleData: ['Phiên bản', 'Điểm mới'],
+      blocks: [note('Bàn giao dự kiến · Cập nhật khuyến nghị'), details(['Phiên bản mới', '3.2.0'], ['Có gì mới', 'Tải lịch nhanh hơn'])],
+      actions: [{ label: 'Cập nhật', variant: 'primary', feedback: 'Mở cửa hàng ứng dụng để cập nhật.' }, action('Tiếp tục', 'APP-06', 'secondary')],
+    })),
+    appPreview(adminScreen({
+      id: 'APP-03', title: 'Có gì mới', entryPoint: 'Thiết bị đang chạy bản mới nhất và chưa xem nội dung',
+      objective: 'Hiển thị nội dung phát hành một lần trên thiết bị.',
+      visibleData: ['Phiên bản', 'Điểm mới'],
+      blocks: [note('Bàn giao dự kiến'), details(['Phiên bản', '3.2.0'], ['Có gì mới', 'Tải lịch nhanh hơn'])],
+      actions: [action('Đóng', 'APP-06')],
+      errorsOrOutcomes: ['Thiết bị ghi nhớ sau khi đóng.'],
+    })),
+    appPreview(adminScreen({
+      id: 'APP-04', title: 'Blink sắp bảo trì', entryPoint: 'Khởi động trước khung bảo trì',
+      objective: 'Cảnh báo thời gian bảo trì và cho tiếp tục sử dụng.',
+      visibleData: ['Bắt đầu', 'Kết thúc'],
+      blocks: [note('Bàn giao dự kiến · Thông báo bảo trì'), details(['Bắt đầu', '06/12/2026 02:00'], ['Kết thúc', '06/12/2026 03:00'])],
+      actions: [action('Tiếp tục', 'APP-06'), action('Xem trạng thái đang bảo trì', 'APP-05', 'ghost')],
+    })),
+    appPreview(adminScreen({
+      id: 'APP-05', title: 'Blink đang bảo trì', entryPoint: 'Khởi động trong khung bảo trì',
+      objective: 'Chặn nghiệp vụ và cho người dùng kiểm tra lại.',
+      visibleData: ['Nội dung', 'Thời gian hoạt động lại'],
+      blocks: [note('Bàn giao dự kiến · Đang bảo trì', 'warning'),
+        details(['Dự kiến hoạt động lại', '06/12/2026 03:00'], ['Nội dung', 'Blink đang bảo trì hệ thống.'])],
+      actions: [action('Kiểm tra lại sau khi hết bảo trì', 'APP-06')],
+      errorsOrOutcomes: ['Khi bảo trì kết thúc, trở lại luồng khởi động.'],
+    })),
+    adminScreen({
+      id: 'REL-WEB', title: 'Bản nháp phiên bản Web', entryPoint: 'Bản nháp phiên bản → Web',
+      objective: 'Cấu hình phiên bản trên website người dùng đang mở.',
+      visibleData: ['Nền tảng', 'Phiên bản', 'Build', 'Hiệu lực'],
+      blocks: [details(['Nền tảng', 'Web']), field('Phiên bản', '3.2.0'),
+        field('Build mới nhất', '320'), field('Build khuyến nghị', '310'), field('Build bắt buộc', '290'),
+        field('Tiêu đề Có gì mới', 'Cải thiện tốc độ tải lịch'), field('Hiệu lực', '05/12/2026 08:00')],
+      actions: [action('Lưu bản nháp Web', 'REL-01'), action('Xem cập nhật Web', 'APP-WEB', 'secondary'),
+        action('Về bản nháp Android / iOS', 'REL-02', 'secondary')],
+    }),
+    { ...adminScreen({
+      id: 'APP-WEB', title: 'Cập nhật Blink trên Web', entryPoint: 'Khởi động Web dưới ngưỡng bắt buộc',
+      objective: 'Tải lại trang để dùng phiên bản mới.', visibleData: ['Phiên bản'],
+      blocks: [details(['Phiên bản mới', '3.2.0'])],
+      actions: [{ label: 'Tải lại trang', variant: 'primary', feedback: 'Mô phỏng tải lại website với bản mới.' }],
+    }), actor: 'Người dùng Blink', environment: 'REACT_PWA' },
+    appPreview(adminScreen({
+      id: 'APP-06', title: 'Blink đã sẵn sàng', entryPoint: 'Khởi động → Kiểm tra phiên bản và bảo trì',
+      objective: 'Tiếp tục khởi động khi không có điều kiện chặn.',
+      visibleData: ['Trạng thái'],
+      blocks: [note('Có thể tiếp tục sử dụng Blink.', 'success')],
+      actions: [action('Về bản xem trước', 'REL-02')],
+    })),
+    appPreview(adminScreen({
+      id: 'APP-07', title: 'Có thể cập nhật Blink', entryPoint: 'Khởi động Web hoặc ứng dụng với bản chưa mới nhất',
+      objective: 'Cho phép cập nhật hoặc tiếp tục sử dụng.',
+      visibleData: ['Phiên bản'],
+      blocks: [details(['Phiên bản mới', '3.2.0'])],
+      actions: [{ label: 'Cập nhật', variant: 'primary', feedback: 'Mở cửa hàng ứng dụng để cập nhật.' },
+        action('Tiếp tục', 'APP-06', 'secondary')],
+    })),
+  ]);
+
+export const appReleaseNotifications = {
+  ...release,
+  actors: ['Blink Admin', 'Người dùng Blink'],
+  environments: ['ADMIN_UI', 'FLUTTER_APP', 'REACT_PWA'] as typeof release.environments,
 };

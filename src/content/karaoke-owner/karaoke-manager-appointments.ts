@@ -144,12 +144,14 @@ const screens: Screen[] = [
           { label: 'Số điện thoại', value: '0912 ••• 678' },
           { label: 'Trạng thái', value: 'Chờ xác nhận' },
           { label: 'Hết hạn', value: '07/11/2026 09:00' },
+          { label: 'Link minh họa', value: 'https://blink.nexlink.vn/invite#vi-du-quan-ly' },
         ],
       },
       buttons(
-        { label: 'Sao chép link' },
-        { label: 'Chia sẻ lại', variant: 'secondary' },
+        { label: 'Sao chép link', copyText: 'https://blink.nexlink.vn/invite#vi-du-quan-ly' },
+        { label: 'Sao chép để chia sẻ lại', variant: 'secondary', copyText: 'https://blink.nexlink.vn/invite#vi-du-quan-ly', feedback: 'Đã sao chép link mẫu. Dán link vào kênh bạn muốn chia sẻ.' },
         { label: 'Thu hồi lời mời', variant: 'danger', goto: 'OWN-05' },
+        { label: 'Xem lịch sử', variant: 'ghost', goto: 'OWN-07' },
       ),
     ],
   },
@@ -191,7 +193,7 @@ const screens: Screen[] = [
         placeholder: 'Nhập lý do',
       },
       buttons(
-        { label: 'Xác nhận thu hồi', variant: 'danger', goto: 'OWN-01' },
+        { label: 'Xác nhận thu hồi', variant: 'danger', goto: 'OWN-01', requiresFilledWhen: { field: 'Lý do', value: 'Lý do khác', required: 'Giải thích (bắt buộc nếu chọn Lý do khác)' } },
         { label: 'Giữ lời mời', variant: 'secondary', goto: 'OWN-04' },
       ),
     ],
@@ -311,7 +313,7 @@ const screens: Screen[] = [
           },
         ],
         buttons: [
-          { label: 'Tạm dừng', variant: 'danger', goto: 'OWN-06' },
+          { label: 'Tạm dừng', variant: 'danger', goto: 'OWN-06', requiresFilled: ['Lý do (bắt buộc)'] },
           { label: 'Huỷ', variant: 'secondary', goto: 'OWN-06' },
         ],
       },
@@ -419,7 +421,7 @@ const screens: Screen[] = [
         text: 'Vui lòng liên hệ Owner để nhận lời mời mới.',
       },
       buttons(
-        { label: 'Đóng' },
+        { label: 'Đóng', goto: 'phone-entry/AUTH-01' },
         { label: 'Mở ứng dụng Blink', variant: 'secondary', goto: 'PUB-02' },
       ),
     ],
@@ -522,7 +524,7 @@ const screens: Screen[] = [
         variant: 'success',
         title: 'Bạn đã trở thành Quản lý chi nhánh Karaoke Blink Sài Gòn',
       },
-      buttons({ label: 'Vào chi nhánh' }),
+      buttons({ label: 'Vào chi nhánh', goto: 'home-api-summary/HOM-01' }),
     ],
   },
   {
@@ -648,7 +650,7 @@ const screens: Screen[] = [
         logo: true,
         lines: ['Karaoke Blink Sài Gòn'],
       },
-      buttons({ label: 'Vào chi nhánh' }),
+      buttons({ label: 'Vào chi nhánh', goto: 'home-api-summary/HOM-01' }),
     ],
   },
   {
@@ -671,7 +673,7 @@ const screens: Screen[] = [
         text: 'Muốn nhận lại vị trí, bạn cần một lời mời mới.',
       },
       buttons(
-        { label: 'Về trang chính' },
+        { label: 'Về trang chính', goto: 'account-home/ACC-01' },
         { label: 'Xem lời mời khác', variant: 'secondary', goto: 'INB-01' },
       ),
     ],
@@ -796,8 +798,8 @@ const screens: Screen[] = [
         placeholder: 'Nhập ghi chú',
       },
       buttons(
-        { label: 'Xác nhận nghỉ việc', variant: 'danger' },
-        { label: 'Tiếp tục làm việc', variant: 'secondary' },
+        { label: 'Xác nhận nghỉ việc', variant: 'danger', goto: 'account-home/ACC-02' },
+        { label: 'Tiếp tục làm việc', variant: 'secondary', goto: 'home-api-summary/HOM-01' },
       ),
     ],
   },
@@ -813,5 +815,5 @@ export const karaokeManagerAppointments: Flow = {
   actors: ['Owner', 'Người nhận lời mời', 'Manager hiện tại'],
   environments: ['FLUTTER_APP', 'WEB_PUBLIC', 'TRANSITION'],
   screens,
-  source: 'docs/wireframes/karaoke-owner/karaoke-manager-appointments.md',
+  source: 'docs/wireframes/blink/branch-management/owner/business-manager-appointments.md',
 };

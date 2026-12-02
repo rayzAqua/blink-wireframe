@@ -12,10 +12,10 @@ no router, no tests.
 The wireframe content has two forms that are **not connected yet**:
 
 - `src/content/` is the data the app renders: one TypeScript file per flow, grouped by role.
-- `docs/wireframes/<role>/*.md` are the handoff documents copied from the backend
-  repository (`nexlink-blink-backend`, `docs/product/roles/<role>/wireframes`). They are
-  reference material only; nothing imports them. Each flow's `source` field names its
-  document.
+- [`docs/wireframes/`](docs/wireframes/README.md) contains handoff documents from
+  `nexlink-blink-backend/docs/product/wireframes`, grouped into Blink, Admin and
+  Cashier. Each flow's `source` field points to its local Markdown document.
+  The viewer displays the path as a reference.
 
 This repo is one of five sibling repositories under the Nexlink workspace. The backend
 repository is the source of truth for business rules and wireframe documents. Reading the
@@ -86,8 +86,7 @@ screen of the active flow, so a free-text `nextScreen` does nothing when clicked
 **Rendering.** `WireframeScreenViewer` picks, in this order: the screen's `layout` (drawn by
 `features/viewer/blocks/BlocksRenderer`), an entry in `CUSTOM_MOCKUPS`
 (`features/viewer/custom-mockups`, keyed by screen id), or the generic mockup built from the text
-fields (`visibleData`, `userInput`, `primaryAction`, ...). Owner flows use layouts; other roles
-use the generic mockup. `domain/environments.ts` decides the badge, the device frame
+fields (`visibleData`, `userInput`, `primaryAction`, ...). Catalog screens use layouts. `domain/environments.ts` decides the badge, the device frame
 (`mobile`, `browser`, `admin`), the simulated address and the access kind of each environment.
 
 **Layouts and blocks.** A layout is a list of blocks (`Block` in `domain/types.ts`): `appBar`,
@@ -128,7 +127,7 @@ section means adding its id to `SectionId` and an entry in `SECTIONS`.
    `WEB_PUBLIC` (a page opened from a link before login) or `TRANSITION` (link into the app).
 4. Write the descriptive text in Vietnamese, in user-facing language: no API routes,
    database names or raw backend status names (this matches the backend wireframe rules).
-5. Take content from the matching document in `docs/wireframes/<role>/` or from the
+5. Take content from the matching document at the flow's `source` path or from the
    backend repository, not from memory. Plan names, prices and limits come from
    `content/karaoke-owner/plan-catalog.ts`.
 6. Run `npm run check:content`. It checks the rules above, block types, icon names, `goto`
@@ -167,31 +166,15 @@ component.
   `className` is always accepted, generic components (`Tabs`, `RadioGroup`, `Table`,
   `SegmentedControl`) are typed with a generic value.
 
-## Known gaps
+## Prototype behavior
 
-- Only the Owner Karaoke flows (15 flows, with the Admin ones) are drawn as layouts and
-  cover their documents. The other roles (staff, cashier, collaborator, restaurant, common) are not
-  in the app yet; the Blink Admin flows still use the generic mockup.
-- The three Admin screens of `subscriptions-owner-management` (`ADM-01` to `ADM-03`) use the
-  generic admin mockup, not layouts.
-- `karaoke-role-permissions.md` and `karaoke-staff-permissions.md` still describe an Owner option to
-  lock a blocked permission. The business rules no longer have it, so the wireframes do not draw it;
-  update those documents in the backend repository.
-- `account-home.md` in `docs/wireframes/` does not describe the Owner account card (avatar and full
-  name at the top of the Account screen, opening the account update screen `ACC-12`). The wireframe
-  has it; update the document in the backend repository.
-- `karaoke-partner-registration.md` in `docs/wireframes/` still lists six steps with a separate
-  confirmation. The wireframe has three steps (plan, information and images, floors and rooms) and
-  creates the facility when the last step is submitted; update the document in the backend repository.
-- `karaoke-branch-creation.md` in `docs/wireframes/` still lists a separate confirmation and keeps
-  images with floors and rooms. The wireframe has three steps (information and images, plan, floors
-  and rooms) and creates the branch when the last step is submitted; update the document in the
-  backend repository.
-- The Account screen links to screens `ACC-17` to `ACC-28` (collaborator invites, partner restaurants,
-  customer contacts, notifications, login methods). Backend `account-home.md` does not describe them yet.
-- Some state and error screens (for example `ACC-06`, `ROOM-06`) are reached by a condition, not by a
-  link, so they have no incoming `goto`.
-- `CUSTOM_MOCKUPS` is empty; no screen needs a hand-built mockup now.
+- The catalog uses example data. Form controls are editable for preview. Workflows
+  move between authored states and do not save operations to a backend.
+- Some state and error screens can be opened directly in the sidebar to demonstrate
+  a backend outcome. A condition can also be connected to an adjacent screen when the
+  handoff describes a fixed outcome.
+- See the [coverage plan](docs/superpowers/plans/2026-12-02-backend-wireframe-coverage.md)
+  for the document snapshot.
 
 ## Git
 

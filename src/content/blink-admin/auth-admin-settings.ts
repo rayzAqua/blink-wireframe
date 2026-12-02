@@ -1,74 +1,71 @@
-import type { Flow } from '../../domain/types.ts';
+import { action, adminFlow, adminScreen, details, note, reason, table } from './helpers.ts';
 
-export const authAdminSettings: Flow = {
-  id: 'auth-admin-settings',
-  title: 'Cấu hình luồng xác thực Auth',
-  role: 'blink-admin',
-  summary:
-    'Blink Admin cấu hình 3 chính sách xác thực động: Yêu cầu đồng ý điều khoản, Yêu cầu bổ sung SĐT mạng xã hội cũ, Cho phép login email cũ.',
-  actors: ['Blink Admin'],
-  environments: ['ADMIN_UI'],
-  screens: [
-    {
-      id: 'AUTH-01',
-      title: 'Danh sách 3 chính sách Auth',
-      environment: 'ADMIN_UI',
-      actor: 'Blink Admin',
-      entryPoint: 'Cấu hình hệ thống → Luồng xác thực',
-      objective:
-        'Xem 3 thẻ chính sách xác thực, trạng thái đang thực sự có hiệu lực, mức sẵn sàng và người cập nhật gần nhất.',
-      visibleData: [
-        '3 thẻ chính sách',
-        'Giá trị Admin chọn',
-        'Trạng thái hiệu lực thực tế',
-        'Banner an toàn nếu config động bị tắt',
-      ],
-      primaryAction: 'Chọn một chính sách → AUTH-02',
-      nextScreen: 'AUTH-02',
-    },
-    {
-      id: 'AUTH-02',
-      title: 'Chi tiết & Bật/Tắt chính sách',
-      environment: 'ADMIN_UI',
-      actor: 'Blink Admin',
-      entryPoint: 'AUTH-01',
-      objective:
-        'Xem tác động khi bật/tắt; chính sách bị chặn nếu điều kiện tiên quyết (như văn bản pháp lý hoặc SMS OTP) chưa sẵn sàng.',
-      visibleData: [
-        'Tên chính sách',
-        'Tác động người dùng',
-        'Lý do chưa thể áp dụng nếu bị chặn',
-      ],
-      primaryAction: 'Bật hoặc tắt → AUTH-03',
-      secondaryActions: ['Quay lại → AUTH-01'],
-      nextScreen: 'AUTH-03',
-    },
-    {
-      id: 'AUTH-03',
-      title: 'Xác nhận thay đổi chính sách Auth',
-      environment: 'ADMIN_UI',
-      actor: 'Blink Admin',
-      entryPoint: 'AUTH-02',
-      objective:
-        'Hiển thị giá trị hiện tại và mới; bắt buộc nhập lý do từ 5 đến 500 ký tự; lưu vết vào Admin Audit.',
-      visibleData: ['Giá trị hiện tại & mới', 'Ảnh hưởng tới người dùng'],
-      userInput: ['Lý do bắt buộc (5 - 500 ký tự)'],
-      primaryAction: 'Xác nhận thay đổi → AUTH-04',
-      secondaryActions: ['Hủy → AUTH-02'],
-      nextScreen: 'AUTH-04',
-    },
-    {
-      id: 'AUTH-04',
-      title: 'Kết quả cập nhật chính sách',
-      environment: 'ADMIN_UI',
-      actor: 'Blink Admin',
-      entryPoint: 'AUTH-03',
-      objective:
-        'Trở về chi tiết với trạng thái mới; hiển thị thông báo đã lưu hoặc hướng dẫn nếu chưa đủ điều kiện.',
-      visibleData: ['Thông báo kết quả', 'Trạng thái mới'],
-      primaryAction: 'Về danh sách chính sách',
-      nextScreen: 'AUTH-01',
-    },
-  ],
-  source: 'docs/wireframes/blink-admin/auth-admin-settings.md',
-};
+const policies = [
+  { id: 'AUTH-REGISTER', title: 'Đồng ý điều khoản khi đăng ký', enabled: true,
+    readiness: 'Đã có Điều khoản sử dụng và Chính sách quyền riêng tư bắt buộc đang hiệu lực.',
+    on: 'Người dùng mới phải chấp thuận văn bản bắt buộc trong danh mục đăng ký.',
+    off: 'Đăng ký tiếp tục theo cấu hình đã lưu mà không yêu cầu bước chấp thuận này.' },
+  { id: 'AUTH-PHONE', title: 'Bổ sung số điện thoại cho tài khoản mạng xã hội cũ', enabled: false,
+    readiness: 'Dịch vụ gửi mã xác minh đã sẵn sàng.',
+    on: 'Tài khoản mạng xã hội cũ thiếu số điện thoại phải bổ sung và xác minh số.',
+    off: 'Tắt yêu cầu bổ sung số điện thoại theo chính sách này.' },
+  { id: 'AUTH-EMAIL', title: 'Đăng ký và đăng nhập email kiểu cũ', enabled: true,
+    readiness: 'Luồng email sẵn sàng.',
+    on: 'Người dùng được phép đăng ký và đăng nhập qua luồng email kiểu cũ.',
+    off: 'Đóng đăng ký và đăng nhập qua luồng email kiểu cũ.' },
+  { id: 'AUTH-02', title: 'Xác nhận lại chính sách pháp lý', enabled: false,
+    readiness: 'Danh mục xác nhận lại có đủ phiên bản bắt buộc đang hiệu lực.',
+    on: 'Tài khoản thiếu chấp thuận phải xác nhận lại trước khi sử dụng nghiệp vụ.',
+    off: 'Gỡ yêu cầu xác nhận lại khỏi luồng sử dụng nghiệp vụ.' },
+];
+
+const status = (enabled: boolean) => enabled ? 'Bật' : 'Tắt';
+
+function policyScreens(policy: typeof policies[number], enabled = policy.enabled) {
+  const detailId = enabled === policy.enabled ? policy.id : `${policy.id}-UPDATED`;
+  const confirmId = enabled === policy.enabled && policy.id === 'AUTH-02' ? 'AUTH-03' : `${detailId}-CONFIRM`;
+  const resultId = confirmId === 'AUTH-03' ? 'AUTH-04' : `${detailId}-RESULT`;
+  const updatedDetailId = enabled === policy.enabled ? `${policy.id}-UPDATED` : policy.id;
+  const change = enabled ? policy.off : policy.on;
+  return [
+    adminScreen({
+      id: detailId, title: policy.title, entryPoint: 'Luồng xác thực → Chọn chính sách',
+      objective: 'Xem giá trị hiệu lực, điều kiện sẵn sàng và tác động.',
+      visibleData: ['Đã lưu', 'Có hiệu lực', 'Sẵn sàng', 'Tác động'],
+      blocks: [details(['Đã lưu', status(enabled)], ['Có hiệu lực', status(enabled)], ['Sẵn sàng', policy.readiness]),
+        note(policy.on), note(policy.off)],
+      actions: [action(`${status(!enabled)} chính sách`, confirmId), action('Về danh sách', 'AUTH-01', 'secondary')],
+    }),
+    adminScreen({
+      id: confirmId, title: 'Xác nhận thay đổi', entryPoint: 'Chi tiết chính sách → Bật hoặc tắt',
+      objective: 'Kiểm tra giá trị mới và ghi lý do.',
+      visibleData: ['Hiện tại', 'Sau thay đổi', 'Lý do'],
+      blocks: [details(['Chính sách', policy.title], ['Hiện tại', status(enabled)], ['Sau thay đổi', status(!enabled)]),
+        note(change), reason('Nhập từ 5 đến 500 ký tự.')],
+      actions: [{ ...action('Xác nhận thay đổi', resultId), requiresFilled: ['Lý do'] }, action('Hủy', detailId, 'secondary')],
+      errorsOrOutcomes: ['Lý do ngoài độ dài cho phép: giữ giá trị cũ và hiển thị lỗi cạnh trường.', 'Chưa đủ điều kiện: giữ giá trị cũ và nêu lý do.', 'Có cập nhật mới: tải lại trước khi thử.', 'Thiếu quyền: hiển thị quyền còn thiếu.'],
+    }),
+    adminScreen({
+      id: resultId, title: 'Đã lưu cấu hình xác thực', entryPoint: 'Xác nhận thay đổi → Thành công',
+      objective: 'Kiểm tra giá trị mới đã lưu và đang có hiệu lực.',
+      visibleData: ['Chính sách', 'Đã lưu', 'Có hiệu lực'],
+      blocks: [note('Đã lưu thay đổi.', 'success'), details(['Chính sách', policy.title], ['Đã lưu', status(!enabled)], ['Có hiệu lực', status(!enabled)])],
+      actions: [action('Về chi tiết chính sách', updatedDetailId)],
+      auditNote: 'Lưu người thực hiện, giá trị trước/sau và lý do.',
+    }),
+  ];
+}
+
+export const authAdminSettings = adminFlow('auth-admin-settings', 'Cấu hình luồng xác thực', 'authentication',
+  'Xem trạng thái hiệu lực và điều chỉnh bốn chính sách xác thực đã được backend hỗ trợ.', [
+    adminScreen({
+      id: 'AUTH-01', title: 'Luồng xác thực', entryPoint: 'Cấu hình hệ thống → Luồng xác thực',
+      objective: 'Phân biệt giá trị đã lưu với trạng thái thực tế và mức sẵn sàng.',
+      visibleData: ['Chính sách', 'Đã lưu', 'Có hiệu lực', 'Sẵn sàng', 'Cập nhật gần nhất'],
+      blocks: [table(['Chính sách', 'Đã lưu', 'Có hiệu lực', 'Sẵn sàng', 'Cập nhật gần nhất'],
+        ...policies.map((policy) => [policy.title, status(policy.enabled), status(policy.enabled), 'Có', 'Thu Hà · 01/12']))],
+      actions: [action(policies[0].title, policies[0].id), ...policies.slice(1).map((policy) => action(policy.title, policy.id, 'secondary'))],
+      errorsOrOutcomes: ['Nếu cấu hình động bị tắt ở cấp hệ thống, hiển thị banner đang dùng giá trị an toàn mặc định.'],
+    }),
+    ...policies.flatMap((policy) => [...policyScreens(policy), ...policyScreens(policy, !policy.enabled)]),
+  ]);

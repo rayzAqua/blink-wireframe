@@ -1,0 +1,142 @@
+import type { Flow } from '../../domain/types.ts';
+import { actions, alert, branch, data, field, platforms, rows, screen } from './layout.ts';
+
+const booking = 'booking/BK-02';
+const contactLabels = ['Tên khách *', 'Điện thoại *', 'Ghi chú'];
+const contactRequired = { requiresFilled: contactLabels.slice(0, 2), carryFields: contactLabels };
+const bookingContact = 'booking/BK-39';
+const contactSaved = (name: string, phone: string, note: string) => ({
+  type: 'keyValue',
+  rows: [
+    { label: 'Tên khách', value: name, fromField: 'Tên khách *' },
+    { label: 'Điện thoại', value: phone, fromField: 'Điện thoại *' },
+    { label: 'Ghi chú', value: note, fromField: 'Ghi chú' },
+  ],
+} as const satisfies import('../../domain/types.ts').Block);
+const bookingConfirm = 'booking/BK-04';
+const location = data(['Cơ sở', branch]);
+const customer = data(['Tên khách', 'Minh Anh'], ['Điện thoại', '0901236789']);
+const contactFields = [field('Tên khách *', 'Minh Anh'), field('Điện thoại *', '0901236789'), field('Ghi chú', 'Ưu tiên phòng tầng 2')];
+const manager = 'Quản lý có quyền tại cơ sở';
+const staff = 'Nhân sự tại cơ sở';
+const workProfile = { type: 'profile', name: 'An Nhiên', subtitle: 'Booking · NV-071' } as const;
+
+export const staffFlows: Flow[] = [{
+  id: 'booking-order-visibility', title: 'Xem đơn theo vai trò', role: 'blink-staff', section: 'report',
+  source: 'docs/wireframes/blink/dashboard-and-activity/staff/booking-order-visibility.md',
+  summary: 'Mỗi vai trò xem đúng phần dữ liệu đơn và thao tác được cấp.',
+  actors: ['Booking', 'TableHost', 'Lễ tân', 'Quản lý'], environments: platforms,
+  screens: [
+    screen({ id: 'BOV-01', title: 'Đơn do tôi tạo', actor: 'Booking', entryPoint: 'Cơ sở → Đơn của tôi', visibleData: ['Đơn do mình tạo và chi tiết khách, phòng, lịch'], primaryAction: 'Xem đơn của mình', nextScreen: 'BOV-02' },
+      location, rows(['BBN-184 · P.201', 'Minh Anh · 19:00–23:00 · Đã xác nhận', 'BOV-02']), actions(['Tạo đơn', booking])),
+    screen({ id: 'BOV-02', title: 'Đơn của Booking', actor: 'Booking', entryPoint: 'Đơn do tôi tạo → Chi tiết', visibleData: ['Khách, lịch và phòng'], primaryAction: 'Về đơn của tôi', nextScreen: 'BOV-01' },
+      location, customer, data(['Đơn', 'BBN-184'], ['Phòng', 'P.201'], ['Lịch dự kiến', '19:00–23:00']), actions(['Về đơn của tôi', 'BOV-01'], ['Xem món theo quyền', 'restaurant-orders/FOD-11'])),
+    screen({ id: 'BOV-03', title: 'Đơn phục vụ tại cơ sở', actor: 'TableHost', entryPoint: 'Cơ sở → Đơn phục vụ', visibleData: ['Các đơn trong phạm vi phục vụ', 'Tiền phòng/món khi API có dữ liệu thật'], primaryAction: 'Mở đơn để phục vụ', nextScreen: 'booking/BK-10' },
+      location, rows(['BBN-184 · P.201', 'Đang sử dụng · Mở lúc 19:02', 'booking/BK-10'], ['BBN-189 · P.201', 'Đã xác nhận · Dự kiến vào 19:00', 'booking/BK-20'])),
+    screen({ id: 'BOV-04', title: 'Tra cứu check-in', actor: 'Lễ tân', entryPoint: 'Cơ sở → Tra cứu đơn', visibleData: ['Mã check-in, tên khách, điện thoại, trạng thái bill'], primaryAction: 'Tra cứu theo mã check-in', nextScreen: 'BOV-07' },
+      location, field('Mã check-in', 'A4D9K2'),
+      actions(['Tra cứu mã A4D9K2', 'BOV-07', { requiresSelection: { field: 'Mã check-in', value: 'A4D9K2' } }], ['Tra cứu mã J7G8L2', 'BOV-08', { requiresSelection: { field: 'Mã check-in', value: 'J7G8L2' } }], ['Xem khi không tìm thấy', 'BOV-09'])),
+    screen({ id: 'BOV-05', title: 'Đơn tại cơ sở quản lý', actor: manager, entryPoint: 'Cơ sở → Tất cả đơn', visibleData: ['Chi tiết đầy đủ trong phạm vi được cấp'], primaryAction: 'Xem chi tiết đơn', nextScreen: 'booking/BK-05' },
+      location, field('Tìm khách hoặc mã đơn'), rows(['BBN-184 · P.201', 'Minh Anh · 19:00–23:00 · Đã xác nhận', 'booking/BK-05']), actions(['Tạo Hotline', 'booking/BK-12'], ['Xem khi không có quyền', 'BOV-06'])),
+    screen({ id: 'BOV-06', title: 'Không có quyền xem đơn', actor: staff, entryPoint: 'API từ chối truy cập', visibleData: ['Thông báo chung'], primaryAction: 'Quay lại cơ sở', nextScreen: 'booking/BK-01' },
+      alert('Bạn không có quyền truy cập.', 'danger'), actions(['Quay lại cơ sở', 'booking/BK-01'])),
+    screen({ id: 'BOV-07', title: 'Kết quả check-in', actor: 'Lễ tân', entryPoint: 'Tra cứu A4D9K2', visibleData: ['Mã, tên, điện thoại và trạng thái bill'], primaryAction: 'Tra cứu khác', nextScreen: 'BOV-04' },
+      location, data(['Mã', 'A4D9K2'], ['Tên khách', 'Minh Anh'], ['Điện thoại', '0901236789'], ['Hóa đơn', 'Chờ chốt giá']), actions(['Tra cứu khác', 'BOV-04'])),
+    screen({ id: 'BOV-08', title: 'Kết quả check-in của đơn đã kết thúc', actor: 'Lễ tân', entryPoint: 'Tra cứu J7G8L2', visibleData: ['Mã, tên, điện thoại và trạng thái bill'], primaryAction: 'Tra cứu khác', nextScreen: 'BOV-04' },
+      location, data(['Mã', 'J7G8L2'], ['Tên khách', 'Lan Nguyễn'], ['Điện thoại', '0912345678'], ['Hóa đơn', 'Đã chốt']), actions(['Tra cứu khác', 'BOV-04'])),
+    screen({ id: 'BOV-09', title: 'Không tìm thấy đơn', actor: 'Lễ tân', entryPoint: 'Mã không khớp đơn được phép xem', visibleData: ['Kết quả rỗng'], primaryAction: 'Thử mã khác', nextScreen: 'BOV-04' },
+      alert('Không tìm thấy đơn theo mã này.'), actions(['Thử mã khác', 'BOV-04'])),
+  ],
+}, {
+  id: 'booking-ranking', title: 'Bảng xếp hạng Booking', role: 'blink-staff', section: 'report',
+  source: 'docs/wireframes/blink/dashboard-and-activity/staff/booking-ranking.md', summary: 'Tra cứu số đơn nội bộ đã hoàn thành theo ngày tạo.',
+  actors: ['Nhân sự có quyền xem xếp hạng'], environments: platforms,
+  screens: [
+    screen({ id: 'BRK-01', title: 'Bảng xếp hạng Booking', entryPoint: 'Cơ sở → Bảng xếp hạng Booking', visibleData: ['Thứ hạng, biệt danh công việc và số đơn hoàn thành'], primaryAction: 'Áp dụng khoảng ngày', nextScreen: 'BRK-01', errorsOrOutcomes: ['Tối đa 90 ngày, không chọn tương lai. Lỗi tải: giữ bộ lọc và thử lại. Thiếu quyền: không trả dữ liệu.'] },
+      location, field('Từ ngày', '02/12/2026'), field('Đến ngày', '02/12/2026'), alert('Ngày vận hành tính từ giờ mở cửa. Đếm đơn nội bộ tạo trong kỳ đã hoàn thành tại lúc xem.', 'info'),
+      { type: 'table', columns: ['Hạng', 'Booking', 'Đơn hoàn thành'], rows: [['1', 'An Nhiên', '7'], ['2', 'Vy Trần', '5'], ['3', 'Chủ cơ sở', '3']] },
+      actions(['Áp dụng', 'BRK-01', { requiresFilled: ['Từ ngày', 'Đến ngày'], feedback: 'Đang xem bảng xếp hạng mẫu cho ngày 02/12/2026.' }], ['Xem kỳ rỗng', 'BRK-02'], ['Xem lỗi tải', 'BRK-03', { carryFields: ['Từ ngày', 'Đến ngày'] }])),
+    screen({ id: 'BRK-02', title: 'Chưa có đơn hoàn thành', entryPoint: 'Khoảng lọc không phát sinh', visibleData: ['Khoảng lọc và kết quả rỗng'], primaryAction: 'Đổi khoảng ngày', nextScreen: 'BRK-01' },
+      location, { type: 'empty', title: 'Chưa có đơn hoàn thành trong khoảng thời gian này' }, actions(['Đổi khoảng ngày', 'BRK-01'])),
+    screen({ id: 'BRK-03', title: 'Không tải được xếp hạng', entryPoint: 'Lỗi tải khi mở bảng xếp hạng', visibleData: ['Bộ lọc tiếp tục được giữ'], primaryAction: 'Thử lại', nextScreen: 'BRK-01' },
+      location, { type: 'keyValue', rows: [{ label: 'Từ ngày', value: '02/12/2026', fromField: 'Từ ngày' }, { label: 'Đến ngày', value: '02/12/2026', fromField: 'Đến ngày' }] }, alert('Không tải được bảng xếp hạng. Vui lòng thử lại.', 'danger'), actions(['Thử lại', 'BRK-01', { carryFields: ['Từ ngày', 'Đến ngày'] }])),
+  ],
+}, {
+  id: 'customer-contacts', title: 'Danh bạ khách hàng', role: 'blink-staff', section: 'staff',
+  source: 'docs/wireframes/blink/rooms-and-pricing/staff/customer-contacts.md', summary: 'Quản lý liên hệ của mình, xem danh bạ cơ sở theo quyền và chọn khách khi đặt phòng.',
+  actors: ['Nhân sự có quyền danh bạ', manager], environments: platforms,
+  screens: [
+    screen({ id: 'DB-01', title: 'Danh bạ của tôi', entryPoint: 'Cơ sở → Danh bạ', visibleData: ['Tên, điện thoại, ghi chú của liên hệ mình lưu'], primaryAction: 'Thêm khách hàng', nextScreen: 'DB-03', errorsOrOutcomes: ['Tìm theo số hoặc tên có/không dấu. Khi lỗi tải, cho thử lại.'] },
+      location, field('Tìm tên hoặc số'), rows(['Minh Anh', '0901236789 · Ưu tiên tầng 2', 'DB-04']),
+      actions(['Thêm khách hàng', 'DB-03'], ['Danh bạ cơ sở · Quản lý', 'DB-02'], ['Tải thêm', 'DB-01'], ['Xem danh sách rỗng', 'DB-08'])),
+    screen({ id: 'DB-02', title: 'Danh bạ cơ sở', actor: manager, entryPoint: 'Danh bạ → Danh bạ cơ sở', visibleData: ['Tên người lưu, kể cả người đã nghỉ'], primaryAction: 'Lọc theo người lưu', nextScreen: 'DB-02' },
+      location, field('Người lưu', 'Tất cả', ['Tất cả', 'An Nhiên', 'Bảo (đã nghỉ)']),
+      rows(['Minh Anh', 'Lưu bởi tôi · 0901236789', 'DB-04'], ['Huy Nguyễn', 'Bảo (đã nghỉ) · 0912345678 · Chỉ xem']), actions(['Lọc', 'DB-02'], ['Danh bạ của tôi', 'DB-01'])),
+    screen({ id: 'DB-03', title: 'Thêm khách hàng', entryPoint: 'Danh bạ của tôi → Thêm', visibleData: ['Tên và số bắt buộc, ghi chú tùy chọn'], primaryAction: 'Lưu liên hệ', nextScreen: 'DB-09', errorsOrOutcomes: ['Số đã có: cho mở liên hệ hiện có. Số từng xóa: khôi phục bằng thông tin mới. Lỗi nhập: giữ form.'] },
+      location, field('Tên khách *', 'Thu Hà'), field('Điện thoại *', '0912345678'), field('Ghi chú', 'Ưu tiên phòng gần cửa'), actions(['Lưu liên hệ', 'DB-09', contactRequired], ['Số đã có trong danh bạ', 'DB-11'], ['Hủy', 'DB-01'])),
+    screen({ id: 'DB-04', title: 'Sửa khách hàng', entryPoint: 'Mở liên hệ của mình', visibleData: ['Tên, số và ghi chú hiện tại'], primaryAction: 'Lưu thay đổi', nextScreen: 'DB-10', errorsOrOutcomes: ['Số trùng liên hệ khác, kể cả đã xóa: báo trùng và giữ form.'] },
+      location, ...contactFields, alert('Các đơn đã tạo giữ thông tin tại thời điểm tạo.', 'info'), actions(['Lưu thay đổi', 'DB-10', contactRequired], ['Xóa liên hệ', 'DB-05'], ['Hủy', 'DB-01'])),
+    screen({ id: 'DB-05', title: 'Xóa liên hệ', entryPoint: 'Liên hệ của mình → Xóa', visibleData: ['Tên và số liên hệ sắp xóa'], primaryAction: 'Xác nhận xóa', nextScreen: 'DB-08', errorsOrOutcomes: ['Lỗi lưu: giữ xác nhận và cho thử lại.'] },
+      location, customer, alert('Xóa khỏi danh bạ? Các đơn đã tạo vẫn giữ nguyên thông tin.'), actions(['Xác nhận xóa', 'DB-08'], ['Hủy', 'DB-04'])),
+    screen({ id: 'DB-06', title: 'Chọn khách khi tạo đơn', entryPoint: 'Tạo đơn → Chọn từ danh bạ', visibleData: ['Chỉ liên hệ của mình tại cơ sở đang chọn'], primaryAction: 'Chọn và điền vào đơn', nextScreen: 'DB-07' },
+      location, field('Tìm tên hoặc số'), rows(['Minh Anh', '0901236789', 'DB-07']), actions(['Quay về form', booking])),
+    screen({ id: 'DB-07', title: 'Thông tin khách trên đơn', entryPoint: 'Chọn khách có sẵn hoặc nhập mới trên form đơn', visibleData: ['Tên/số đã điền và tùy chọn lưu mặc định tắt'], primaryAction: 'Tiếp tục tạo đơn', nextScreen: bookingContact, errorsOrOutcomes: ['Chỉ lưu liên hệ nếu đơn tạo thành công. Số đã tồn tại: không ghi đè liên hệ.'] },
+      location, field('Tên khách', 'Minh Anh'), field('Điện thoại', '0901236789'), { type: 'field', kind: 'checkbox', label: 'Lưu khách mới vào danh bạ khi tạo đơn', checked: false },
+      alert('Bạn có thể sửa tên hoặc số cho đơn này. Thông tin liên hệ hiện có vẫn giữ nguyên.', 'info'), actions(['Tiếp tục tạo đơn', bookingContact, { carryFields: ['Tên khách', 'Điện thoại'] }])),
+    screen({ id: 'DB-08', title: 'Danh bạ chưa có khách', entryPoint: 'Danh sách rỗng hoặc sau khi xóa liên hệ cuối', visibleData: ['Tên cơ sở và trạng thái rỗng'], primaryAction: 'Thêm khách hàng', nextScreen: 'DB-03' },
+      location, { type: 'empty', title: 'Chưa có khách hàng trong danh bạ' }, actions(['Thêm khách hàng', 'DB-03'])),
+    screen({ id: 'DB-09', title: 'Đã thêm khách vào danh bạ', entryPoint: 'Tạo hoặc khôi phục liên hệ thành công', visibleData: ['Tên, số và ghi chú của liên hệ vừa lưu'], primaryAction: 'Thêm liên hệ khác', nextScreen: 'DB-03' },
+      location, contactSaved('Thu Hà', '0912345678', 'Ưu tiên phòng gần cửa'),
+      rows(['Minh Anh', '0901236789 · Ưu tiên tầng 2', 'DB-04']),
+      { type: 'toast', text: 'Đã lưu liên hệ' }, actions(['Thêm liên hệ khác', 'DB-03'])),
+    screen({ id: 'DB-10', title: 'Đã cập nhật liên hệ', entryPoint: 'Lưu chỉnh sửa thành công', visibleData: ['Thông tin liên hệ cập nhật trong danh bạ cá nhân'], primaryAction: 'Thêm liên hệ khác', nextScreen: 'DB-03' },
+      location, contactSaved('Minh Anh', '0901236789', 'Ưu tiên phòng tầng 2'), { type: 'toast', text: 'Đã cập nhật liên hệ' },
+      actions(['Thêm liên hệ khác', 'DB-03'])),
+    screen({ id: 'DB-11', title: 'Số điện thoại đã có trong danh bạ', entryPoint: 'Lưu liên hệ trùng số đang hoạt động', visibleData: ['Thông báo trùng và liên hệ hiện có'], primaryAction: 'Mở liên hệ hiện có', nextScreen: 'DB-04' },
+      location, alert('Số điện thoại này đã có trong danh bạ của bạn tại cơ sở.'), rows(['Minh Anh', '0901236789', 'DB-04']), actions(['Mở liên hệ hiện có', 'DB-04'], ['Sửa thông tin', 'DB-03'])),
+  ],
+}, {
+  id: 'karaoke-staff-self-service', title: 'Công việc của tôi', role: 'blink-staff', section: 'account',
+  source: 'docs/wireframes/blink/employment/staff/business-staff-self-service.md', summary: 'Xem và cập nhật hồ sơ theo cơ sở hoặc tự nghỉ việc.',
+  actors: [staff, manager, 'Khách xem link xác nhận'], environments: platforms,
+  screens: [
+    screen({ id: 'WPF-01', title: 'Công việc của tôi', entryPoint: 'Tài khoản → Công việc của tôi', visibleData: ['Công việc hiện tại và lịch sử theo cơ sở'], primaryAction: 'Mở hồ sơ cơ sở', nextScreen: 'WPF-02', errorsOrOutcomes: ['Gói/cơ sở không khả dụng: vẫn giữ thẻ và thao tác tự nghỉ. Hết phiên: đăng nhập lại.'] },
+      { type: 'heading', text: 'Công việc hiện tại' }, rows([branch, 'NV-071 · Booking · Đang làm việc', 'WPF-02'], ['Blink Tân Bình', 'NV-028 · TableHost · Đang tạm dừng', 'WPF-07']),
+      { type: 'heading', text: 'Lịch sử' }, rows(['Blink Quận 7', 'NV-005 · Booking · Đã nghỉ việc', 'WPF-08']), actions(['Tải lại', 'WPF-01'])),
+    screen({ id: 'WPF-02', title: 'Hồ sơ công việc của tôi', entryPoint: 'Công việc của tôi → Chọn cơ sở', visibleData: ['Cơ sở, mã, vị trí, ảnh, biệt danh và trạng thái'], primaryAction: 'Sửa hồ sơ', nextScreen: 'WPF-03' },
+      location, workProfile, data(['Trạng thái', 'Đang làm việc']), alert('Đây là hồ sơ tại cơ sở này.', 'info'),
+      actions(['Sửa hồ sơ', 'WPF-03'], ['Nghỉ việc tại cơ sở này', 'WPF-04'], ['Xem yêu cầu sửa hồ sơ', 'WPF-06'], ['Xem thẻ Booking công khai', bookingConfirm])),
+    screen({ id: 'WPF-03', title: 'Sửa hồ sơ công việc', entryPoint: 'Hồ sơ công việc → Sửa', visibleData: ['Biệt danh và ảnh công việc bắt buộc, xem trước'], primaryAction: 'Lưu thay đổi', nextScreen: 'WPF-14', errorsOrOutcomes: ['Tải ảnh lỗi: thử lại. Hồ sơ vừa đổi hoặc công việc bị tạm dừng: tải lại trước khi lưu.'] },
+      location, field('Biệt danh công việc *', 'An Nhiên'), field('Ảnh công việc *', 'anh-cong-viec.jpg'), workProfile,
+      alert('Chỉ thay đổi hồ sơ công việc tại Blink Nguyễn Trãi.', 'info'), actions(['Lưu thay đổi', 'WPF-14', { requiresFilled: ['Biệt danh công việc *', 'Ảnh công việc *'], carryFields: ['Biệt danh công việc *', 'Ảnh công việc *'] }], ['Gửi nội dung thay thế khi được yêu cầu', 'WPF-09'], ['Hủy', 'WPF-02'])),
+    screen({ id: 'WPF-04', title: 'Xác nhận nghỉ việc', entryPoint: 'Hồ sơ công việc → Nghỉ việc', visibleData: ['Cơ sở, ghi chú tùy chọn và xác nhận'], primaryAction: 'Xác nhận nghỉ việc', nextScreen: 'WPF-05', errorsOrOutcomes: ['Công việc đã kết thúc trên máy khác: hiển thị trạng thái đã nghỉ. Quản lý chi nhánh theo luồng nghỉ quản lý.'] },
+      location, alert('Bạn sẽ mất quyền làm việc tại cơ sở này. Đơn và lịch sử đã thực hiện vẫn được giữ. Muốn quay lại, bạn cần lời mời mới.'),
+      field('Ghi chú'), { type: 'field', kind: 'checkbox', label: 'Tôi xác nhận nghỉ việc tại cơ sở này', checked: false }, actions(['Xác nhận nghỉ việc', 'WPF-05', { requiresChecked: ['Tôi xác nhận nghỉ việc tại cơ sở này'] }], ['Quay lại', 'WPF-02'])),
+    screen({ id: 'WPF-05', title: 'Đã nghỉ việc', entryPoint: 'Xác nhận nghỉ việc thành công', visibleData: ['Cơ sở vừa nghỉ và kết quả'], primaryAction: 'Về công việc của tôi', nextScreen: 'WPF-12' },
+      { type: 'hero', title: branch, status: 'Đã nghỉ việc' }, actions(['Về công việc của tôi', 'WPF-12'])),
+    screen({ id: 'WPF-06', title: 'Cần sửa hồ sơ công việc', entryPoint: 'Thông báo hoặc hồ sơ có nội dung bị đánh dấu', visibleData: ['Phần cần sửa, lý do, ngày đánh dấu'], primaryAction: 'Sửa hồ sơ', nextScreen: 'WPF-03' },
+      location, workProfile, data(['Phần cần sửa', 'Ảnh'], ['Ngày đánh dấu', '02/12/2026'], ['Lý do', 'Ảnh công việc không rõ mặt']),
+      alert('Bạn chưa thể tạo đơn mới tại cơ sở này cho tới khi hồ sơ được xác nhận hợp lệ.'), actions(['Sửa hồ sơ', 'WPF-03'], ['Về hồ sơ', 'WPF-02'])),
+    screen({ id: 'WPF-07', title: 'Công việc đang tạm dừng', entryPoint: 'Công việc của tôi → Chọn cơ sở đang tạm dừng', visibleData: ['Hồ sơ chỉ xem và quyền tự nghỉ'], primaryAction: 'Nghỉ việc tại cơ sở này', nextScreen: 'WPF-10' },
+      data(['Cơ sở', 'Blink Tân Bình'], ['Mã', 'NV-028'], ['Vị trí', 'TableHost'], ['Trạng thái', 'Đang tạm dừng']), actions(['Nghỉ việc tại cơ sở này', 'WPF-10'], ['Về danh sách', 'WPF-01'])),
+    screen({ id: 'WPF-08', title: 'Hồ sơ đã nghỉ việc', entryPoint: 'Công việc của tôi → Lịch sử', visibleData: ['Hồ sơ chỉ xem và hướng quay lại'], primaryAction: 'Về công việc của tôi', nextScreen: 'WPF-01' },
+      data(['Cơ sở', 'Blink Quận 7'], ['Mã', 'NV-005'], ['Trạng thái', 'Đã nghỉ việc']), alert('Muốn quay lại, bạn cần nhận lời mời mới.', 'info'), actions(['Về danh sách', 'WPF-01'])),
+    screen({ id: 'WPF-09', title: 'Chờ kiểm tra hồ sơ', entryPoint: 'Đã gửi nội dung thay thế', visibleData: ['Phần chờ cấp quản lý kiểm tra'], primaryAction: 'Về công việc của tôi', nextScreen: 'WPF-01' },
+      location, workProfile, alert('Đã gửi nội dung thay thế — chờ cấp quản lý kiểm tra.'), actions(['Về công việc của tôi', 'WPF-01'])),
+    screen({ id: 'WPF-10', title: 'Nghỉ việc tại Blink Tân Bình', entryPoint: 'Hồ sơ đang tạm dừng → Nghỉ việc', visibleData: ['Đúng cơ sở đang tạm dừng và xác nhận'], primaryAction: 'Xác nhận nghỉ việc', nextScreen: 'WPF-11' },
+      data(['Cơ sở', 'Blink Tân Bình']), alert('Các đơn và lịch sử tại cơ sở vẫn được giữ. Muốn quay lại, bạn cần lời mời mới.'), field('Ghi chú'),
+      { type: 'field', kind: 'checkbox', label: 'Tôi xác nhận nghỉ việc tại cơ sở này', checked: false }, actions(['Xác nhận nghỉ việc', 'WPF-11', { requiresChecked: ['Tôi xác nhận nghỉ việc tại cơ sở này'] }], ['Quay lại', 'WPF-07'])),
+    screen({ id: 'WPF-11', title: 'Đã nghỉ việc tại Blink Tân Bình', entryPoint: 'Xác nhận nghỉ việc thành công', visibleData: ['Đúng cơ sở vừa nghỉ'], primaryAction: 'Về công việc của tôi', nextScreen: 'WPF-13' },
+      { type: 'hero', title: 'Blink Tân Bình', status: 'Đã nghỉ việc' }, actions(['Về công việc của tôi', 'WPF-13'])),
+    screen({ id: 'WPF-12', title: 'Công việc sau khi nghỉ Blink Nguyễn Trãi', entryPoint: 'Danh sách đã cập nhật sau khi nghỉ việc', visibleData: ['Cơ sở vừa nghỉ nằm trong lịch sử'], primaryAction: 'Xem hồ sơ đã nghỉ', nextScreen: 'WPF-05' },
+      { type: 'heading', text: 'Công việc hiện tại' }, rows(['Blink Tân Bình', 'NV-028 · TableHost · Đang tạm dừng', 'WPF-07']),
+      { type: 'heading', text: 'Lịch sử' }, rows([branch, 'NV-071 · Booking · Đã nghỉ việc', 'WPF-05'], ['Blink Quận 7', 'NV-005 · Booking · Đã nghỉ việc', 'WPF-08'])),
+    screen({ id: 'WPF-14', title: 'Đã lưu hồ sơ công việc', entryPoint: 'Sửa hồ sơ thành công', visibleData: ['Biệt danh và ảnh đã lưu tại cơ sở đang chọn'], primaryAction: 'Về công việc của tôi', nextScreen: 'WPF-01' },
+      location, data(['Mã nhân sự', 'NV-071'], ['Vị trí', 'Booking'], ['Trạng thái', 'Đang làm việc']),
+      { type: 'keyValue', rows: [{ label: 'Biệt danh', value: 'An Nhiên', fromField: 'Biệt danh công việc *' }, { label: 'Ảnh công việc', value: 'anh-cong-viec.jpg', fromField: 'Ảnh công việc *' }] },
+      { type: 'toast', text: 'Đã lưu hồ sơ công việc' }, actions(['Về công việc của tôi', 'WPF-01'])),
+    screen({ id: 'WPF-13', title: 'Công việc sau khi nghỉ Blink Tân Bình', entryPoint: 'Danh sách đã cập nhật sau khi nghỉ công việc tạm dừng', visibleData: ['Cơ sở vừa nghỉ nằm trong lịch sử'], primaryAction: 'Xem hồ sơ đã nghỉ', nextScreen: 'WPF-11' },
+      { type: 'heading', text: 'Công việc hiện tại' }, rows([branch, 'NV-071 · Booking · Đang làm việc', 'WPF-02']),
+      { type: 'heading', text: 'Lịch sử' }, rows(['Blink Tân Bình', 'NV-028 · TableHost · Đã nghỉ việc', 'WPF-11'], ['Blink Quận 7', 'NV-005 · Booking · Đã nghỉ việc', 'WPF-08'])),
+  ],
+}];
