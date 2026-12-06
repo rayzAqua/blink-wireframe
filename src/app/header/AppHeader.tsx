@@ -18,7 +18,7 @@ import type { DeviceType } from '../../shared/ui';
 import logoImg from '../../shared/assets/logo_image.png';
 import './AppHeader.css';
 
-export const AppHeader: React.FC = () => {
+export const AppHeader: React.FC<{ showScreenControls?: boolean }> = ({ showScreenControls = true }) => {
   const { activeFlow, activeScreen, deviceType, setDeviceType, isAutoDevice, setIsAutoDevice } =
     useSelection();
   const {
@@ -31,6 +31,8 @@ export const AppHeader: React.FC = () => {
     viewMode,
     setViewMode,
   } = useWorkspace();
+
+  const showScreenTools = viewMode === 'wireframes' && showScreenControls;
 
   const handleDeviceChange = (val: string) => {
     if (val === 'auto') {
@@ -46,7 +48,7 @@ export const AppHeader: React.FC = () => {
     <header className="app-header">
       {/* Brand & Breadcrumb */}
       <div className="app-header__left">
-        {viewMode === 'wireframes' && (
+        {showScreenTools && (
           <button
             type="button"
             className={`app-header__toggle-btn ${isSidebarOpen ? 'app-header__toggle-btn--active' : ''}`}
@@ -62,7 +64,7 @@ export const AppHeader: React.FC = () => {
           <img src={logoImg} alt="Nexlink Blink Logo" className="app-header__logo" />
           <div className="app-header__title-box">
             <span className="app-header__title">Nexlink Blink</span>
-            {viewMode === 'wireframes' && (
+            {showScreenTools && (
               <div className="app-header__breadcrumb">
                 <span className="app-header__bc-category">{ROLES.find((r) => r.id === activeFlow.role)?.label}</span>
                 <span className="app-header__bc-sep">/</span>
@@ -76,7 +78,7 @@ export const AppHeader: React.FC = () => {
       </div>
 
       {/* Device Mode Switcher */}
-      {viewMode === 'wireframes' && (
+      {showScreenTools && (
         <div className="app-header__center">
           <SegmentedControl
             value={currentSegmentValue}
@@ -124,7 +126,7 @@ export const AppHeader: React.FC = () => {
           </span>
         </Button>
 
-        {viewMode === 'wireframes' && (
+        {showScreenTools && (
           <Button
             variant={isSpecOpen ? 'primary' : 'secondary'}
             size="sm"

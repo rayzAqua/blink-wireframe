@@ -71,17 +71,8 @@ function PaletteDetails({ card }: { card: MembershipPalette }) {
     ['Dấu góc dưới', [card.marker?.color ?? card.icon ?? card.text]],
     ['Viền mặt thẻ', [card.border]],
     ['Quầng ngoài', card.glow],
-    ['Viền đang dùng', [card.active]],
-    ['Quầng viền đang dùng', [card.halo]],
-    ['Điểm lóe viền đang dùng', ['#FFFFFFEB']],
     ['Bóng mặt thẻ', ['#00000047']],
-    ['Popup · đường nhấn', [card.accent]],
-    ['Popup · quầng nhấn', [card.accentGlow]],
-    ['Popup · tiêu đề', [card.accentLight]],
-    ['Popup · nền', ['#111827']],
-    ['Popup · chữ nội dung', ['#F8FAFC']],
-    ['Popup · mã màu và chú thích', ['#E2E8F0', '#CBD5E1']],
-    ['Popup · lớp phủ phía sau', ['#0F172ACC']],
+    ['Viền khi lấy tiêu điểm bằng bàn phím', [card.accent]],
   ];
   if (card.decoration) colors.splice(10, 0, ['Ánh trang trí', [card.decoration]]);
   if (card.marker?.background) colors.splice(8, 0, ['Nền dấu góc dưới', [card.marker.background]]);
@@ -93,6 +84,11 @@ function PaletteDetails({ card }: { card: MembershipPalette }) {
     ['Ánh nền thiên hà', ['#C026D366', '#4F46E566']], ['Điểm sao', ['#FFFFFF66', '#FFFFFF4D']],
   );
   if (card.amountShadow) colors.push(['Bóng số hạn mức', [card.amountShadow]]);
+  if (card.name === activeCard) colors.push(
+    ['Viền đang dùng', [card.active]],
+    ['Quầng viền đang dùng', [card.halo]],
+    ['Điểm lóe viền đang dùng', ['#FFFFFFEB']],
+  );
   return (
     <dl className="membership-colors">
       {colors.map(([label, values]) => (
@@ -122,7 +118,7 @@ export function MembershipShowcase() {
   return (
     <section className="membership-showcase" aria-labelledby="membership-title">
       <h2 className="section-title" id="membership-title">Thẻ khách hàng</h2>
-      <p className="section-desc">Chọn một thẻ để xem màu của từng thành phần. Hạn mức bên dưới là dữ liệu minh họa.</p>
+      <p className="section-desc">Chọn một thẻ để xem màu của các thành phần trên thẻ. Hạn mức bên dưới là dữ liệu minh họa.</p>
       <div className="membership-grid">
         {membershipPalettes.map(card => (
           <div key={card.name} className="membership-grid__item" style={cardStyle(card)}>

@@ -35,7 +35,6 @@ import {
   EmptyState,
   Table,
 } from '../../shared/ui';
-import { MembershipShowcase } from './MembershipShowcase';
 import { useWorkspace } from '../workspace';
 
 export const DesignSystemShowcase: React.FC = () => {
@@ -50,8 +49,6 @@ export const DesignSystemShowcase: React.FC = () => {
 
   return (
     <div className="showcase-content" style={{ padding: '32px 24px', maxWidth: '1200px', margin: '0 auto', width: '100%' }}>
-      <MembershipShowcase />
-
       {/* 1. PALETTE */}
       <section style={{ marginBottom: '40px' }}>
         <h2 className="section-title">
