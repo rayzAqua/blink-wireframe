@@ -1,0 +1,48 @@
+export const membershipPalettes = [
+  { name: 'Tiêu Chuẩn', subtitle: 'Standard Access', mark: 'FREE', credit: 0,
+    surface: ['#0F172A', '#111827 55%', '#1E293B'], text: '#F8FAFC', secondary: '#93C5FD',
+    border: '#94A3B842', glow: ['#60A5FA', '#22D3EE', '#A5F3FC'],
+    decoration: '#22D3EE2E', active: '#7DD3FCD1', halo: '#7DD3FC29',
+    accent: '#38BDF8', accentGlow: '#38BDF82E', accentLight: '#DFF6FF',
+    marker: { color: '#CFFAFE', background: '#22D3EE24', border: '#67E8F93D' } },
+  { name: 'Bằng Hữu', subtitle: 'The Friend', mark: 'VISA', credit: 500000,
+    surface: ['#D97706', '#92400E'], text: '#FFFFFF', secondary: '#FED7AAE6',
+    border: '#FB923C4D', glow: ['#EA580C', '#FB923C'],
+    active: '#FB923CDB', halo: '#FB923C2E',
+    accent: '#C7904C', accentGlow: '#C7904C33', accentLight: '#F6D4A5' },
+  { name: 'Tri Kỷ', subtitle: 'The Soulmate', mark: 'Mastercard', credit: 1000000,
+    surface: ['#F3F4F6', '#D1D5DB 55%', '#9CA3AF'], text: '#111827', secondary: '#4B5563',
+    border: '#FFFFFF80', glow: ['#D1D5DB', '#9CA3AF'],
+    decoration: '#FFFFFF66', active: '#E2E8F0E6', halo: '#CBD5E133',
+    accent: '#B6C2D8', accentGlow: '#B6C2D82E', accentLight: '#EEF3FF' },
+  { name: 'Tinh Anh', subtitle: 'The Elite', mark: 'Chip', credit: 2000000,
+    surface: ['#047857', '#065F46', '#022C22'], text: '#FFFFFF', secondary: '#A7F3D0',
+    border: '#34D3994D', glow: ['#34D399', '#0D9488'],
+    decoration: '#34D39933', active: '#34D399DB', halo: '#34D3992E',
+    accent: '#4DC493', accentGlow: '#4DC49333', accentLight: '#C8FFE8',
+    marker: { color: '#FACC15BF', background: '#065F46CC', border: '#34D39973' } },
+  { name: 'Ông Chủ', subtitle: 'The Boss', mark: 'Kim cương', credit: 5000000,
+    surface: ['#111111'], text: '#FFFFFF', secondary: '#9CA3AF', icon: '#CA8A04E6',
+    title: ['#B45309', '#FBBF24', '#B45309'], unit: '#FACC15', holder: ['#D1D5DB'],
+    border: '#CA8A0466', glow: ['#CA8A04', '#FBBF24'], amountShadow: '#CA8A0499',
+    active: '#F472B6DB', halo: '#F472B62E',
+    accent: '#F0A84D', accentGlow: '#F0A84D33', accentLight: '#FFE1B3' },
+  { name: 'Hoàng Gia', subtitle: 'The Royalty', mark: 'V.I.P', credit: 10000000,
+    surface: ['#FEF08A', '#EAB308', '#92400E'], text: '#422006', secondary: '#713F12E6',
+    border: '#FEF08ABF', glow: ['#FDE047', '#EAB308', '#FDE68A'],
+    decoration: '#FDE0473D', active: '#FDE047E6', halo: '#FDE04733',
+    accent: '#F1C65B', accentGlow: '#F1C65B38', accentLight: '#FFF0BB',
+    marker: { color: '#FEF3C7', background: '#713F12' } },
+  { name: 'Huyền Thoại', subtitle: 'The Legend', mark: 'Vô cực', credit: 20000000,
+    surface: ['#0F0C29', '#302B63', '#24243E'], text: '#FFFFFF', secondary: '#F0ABFC',
+    title: ['#E9D5FF', '#F0ABFC', '#C4B5FD'], unit: '#F5D0FE', holder: ['#FFFFFF', '#E9D5FF'],
+    border: '#C4B5FD80', glow: ['#C026D3', '#7C3AED', '#4F46E5'],
+    decoration: '#9333EA66', active: '#D8B4FEE6', halo: '#D8B4FE33',
+    accent: '#8E8DFF', accentGlow: '#8E8DFF33', accentLight: '#E1DDFF' },
+];
+
+export type MembershipPalette = (typeof membershipPalettes)[number];
+
+export function fill(colors: string[]) {
+  return colors.length === 1 ? colors[0] : `linear-gradient(135deg, ${colors.join(', ')})`;
+}
