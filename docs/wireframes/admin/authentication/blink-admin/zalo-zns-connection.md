@@ -5,7 +5,7 @@
 > - **Mốc Git trước cập nhật:** 01/12/2026 (`28c6bcdd`)
 > - **Trạng thái BE:** Đã có mã BE cho luồng mô tả.
 
-Vai trò: Blink Admin. Thiết kế: [BBN-103](https://github.com/Nexlink-group/nexlink-blink-backend/blob/d6120b837a9bdc223558163381ff99cc6462dc7c/docs/initiatives/zalo-zns/design.md).
+Vai trò: Blink Admin. Thiết kế: [BBN-103](https://github.com/Nexlink-group/nexlink-blink-backend/blob/b686db3134b1f7452e74bf17952cda0fc50e6efc/docs/initiatives/zalo-zns/design.md).
 Giao diện: React admin-ui trên máy tính. Không có thao tác kết nối ở Flutter
 hoặc PWA dành người dùng thông thường.
 
@@ -64,7 +64,7 @@ Nếu phiên Blink đã hết hiệu lực thì yêu cầu đăng nhập lại; 
 kết nối thành công. Các mã/token nội bộ không được xuất hiện trên giao diện.
 
 | Kết quả | Nội dung hiển thị | Thao tác tiếp |
-|---|---|---|
+| --- | --- | --- |
 | Thành công | Đã kết nối Zalo hoặc Đã kết nối lại Zalo | Tải thông tin OA mới |
 | Admin hủy trên Zalo | Bạn đã hủy kết nối Zalo | Giữ thông tin cũ, có thể thử lại |
 | Quá thời gian thao tác | Yêu cầu đã hết hạn, vui lòng kết nối lại | Bắt đầu lại từ nút kết nối |

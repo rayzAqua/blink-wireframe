@@ -21,4 +21,4 @@ quyền lợi gói của cơ sở đang chọn.
 4. Khi thu hồi, giải thích tác động, yêu cầu xác minh lại và gửi thao tác.
    Thành công thì tải lại trạng thái kết nối.
 
-[Hợp đồng kết nối Max360](https://github.com/Nexlink-group/nexlink-blink-backend/blob/d6120b837a9bdc223558163381ff99cc6462dc7c/docs/api/max360/max360-connection.md)
+[Hợp đồng kết nối Max360](https://github.com/Nexlink-group/nexlink-blink-backend/blob/b686db3134b1f7452e74bf17952cda0fc50e6efc/docs/api/max360/max360-connection.md)

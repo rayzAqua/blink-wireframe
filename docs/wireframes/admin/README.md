@@ -1,7 +1,7 @@
 # Wireframe Admin
 
 > - **Ngày tạo tài liệu:** 02/12/2026 (tệp mới trên nhánh)
-> - **Chỉnh sửa tài liệu:** 02/12/2026
+> - **Chỉnh sửa tài liệu:** 10/12/2026
 > - **Trạng thái BE:** Mục lục tra cứu. Trạng thái theo từng tài liệu được
 >   dẫn.
 
@@ -11,6 +11,7 @@ Cổng Blink Admin, gồm các màn tra cứu và quản trị theo quyền Admi
 
 ## Cấu hình xác thực và chính sách
 
+- [Xét duyệt hồ sơ danh tính](blink-age-eligibility/reviewer/identity-review.md)
 - [cấu hình luồng xác thực][auth-admin-settings]
 - [quản lý điều khoản và chính sách][auth-policy-rollout]
 - [Kết nối Zalo để gửi mã xác thực][zalo-zns-connection]
@@ -20,6 +21,8 @@ Cổng Blink Admin, gồm các màn tra cứu và quản trị theo quyền Admi
 - [Admin Audit][admin-audit]
 
 ## Quản trị cơ sở
+
+- [Công tắc “Mở cho khách” (C1)](c1-feature-switch/README.md)
 
 - [Điều chỉnh màn hình Admin Blink][admin-completion]
 

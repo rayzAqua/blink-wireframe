@@ -5,14 +5,15 @@
 > - **Mốc Git trước cập nhật:** 02/12/2026 (`2325de29`)
 > - **Trạng thái BE:** Đã có mã BE cho luồng mô tả.
 
-Thiết kế nghiệp vụ: [design.md](https://github.com/Nexlink-group/nexlink-blink-backend/blob/d6120b837a9bdc223558163381ff99cc6462dc7c/docs/initiatives/customer-contacts/design.md). Tài liệu này bàn giao màn hình cho
-Figma; chưa phải giao diện đã triển khai.
+Thiết kế nghiệp vụ:
+[design.md](https://github.com/Nexlink-group/nexlink-blink-backend/blob/b686db3134b1f7452e74bf17952cda0fc50e6efc/docs/initiatives/customer-contacts/design.md). Tài liệu
+này bàn giao màn hình cho Figma; chưa phải giao diện đã triển khai.
 
 ## Phạm vi hiển thị
 
-Tất cả màn hình dưới đây nằm trong **FLUTTER APP / REACT PWA**, sau đăng nhập
-và chọn cơ sở đang làm việc. Không có web công khai hoặc đường dẫn lời mời.
-CTV không thuộc task. Mỗi màn hình thể hiện tên cơ sở đang thao tác.
+Tất cả màn hình dưới đây nằm trong **FLUTTER APP / REACT PWA**, sau đăng nhập và
+chọn cơ sở đang làm việc. Không có web công khai hoặc đường dẫn lời mời. CTV
+không thuộc task. Mỗi màn hình thể hiện tên cơ sở đang thao tác.
 
 ## Các màn hình
 
@@ -49,14 +50,15 @@ flowchart TD
 
 ## Trạng thái cần thể hiện
 
-- Đang tải, đang lưu, không có dữ liệu, không tìm thấy kết quả và lỗi có thể thử lại.
+- Đang tải, đang lưu, không có dữ liệu, không tìm thấy kết quả và lỗi có thể thử
+  lại.
 - Trong lúc lưu khoá nút gửi để tránh bấm lặp; lỗi giữ lại nội dung form.
-- Bị thu hồi quyền hoặc tạm dừng làm việc: “Bạn không có quyền truy cập.”,
-  kết thúc thao tác và cho quay về màn hình cơ sở/tài khoản.
-- Nhân sự đã nghỉ vẫn có thể xuất hiện với tư cách người lưu trong danh bạ cơ sở;
-  cấp quản lý chỉ xem liên hệ đó.
-- Mở hai thiết bị rồi sửa danh bạ: form đơn đang mở giữ tên/số đã điền;
-  không có hộp xác nhận phụ chỉ vì danh bạ thay đổi.
+- Bị thu hồi quyền hoặc tạm dừng làm việc: “Bạn không có quyền truy cập.”, kết
+  thúc thao tác và cho quay về màn hình cơ sở/tài khoản.
+- Nhân sự đã nghỉ vẫn có thể xuất hiện với tư cách người lưu trong danh bạ cơ
+  sở; cấp quản lý chỉ xem liên hệ đó.
+- Mở hai thiết bị rồi sửa danh bạ: form đơn đang mở giữ tên/số đã điền; không có
+  hộp xác nhận phụ chỉ vì danh bạ thay đổi.
 - Khi tạo đơn và chọn lưu số đã tồn tại, không tạo liên hệ trùng hoặc ghi đè
   tên/ghi chú hiện có. Đơn vẫn dùng tên/số trên form.
 - Sau khi tạo đơn, quay lại danh bạ sẽ tải dữ liệu mới; không cần chờ thông báo.

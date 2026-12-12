@@ -35,7 +35,7 @@ const screens: Screen[] = [
     nextScreen: 'STF-02',
     errorsOrOutcomes: ['Danh sách trống hoặc lỗi tải: hướng dẫn hoặc thử lại'],
     layout: [
-      bar('Nhân sự', true, ['search']),
+      bar('Nhân sự', true, [{ icon: 'search', label: 'Tìm nhân sự', focusField: 'Tìm nhân sự' }]),
       {
         type: 'keyValue',
         rows: [
@@ -52,7 +52,7 @@ const screens: Screen[] = [
       },
       staffTabs(0),
       {
-        type: 'cardList',
+        type: 'cardList', filterField: 'Tìm nhân sự',
         items: [
           {
             icon: 'user',
@@ -156,6 +156,13 @@ const screens: Screen[] = [
           { icon: 'user-cog', title: 'Đổi vị trí', goto: 'STF-05' },
           { icon: 'user-x', title: 'Tạm dừng hoặc kết thúc', goto: 'STF-06' },
           { icon: 'history', title: 'Lịch sử làm việc', goto: 'STF-07' },
+        ],
+      },
+      {
+        type: 'listGroup',
+        label: 'Trạng thái trong bản xem trước',
+        rows: [
+          { title: 'Không có quyền hoặc dữ liệu thay đổi', goto: 'STF-08' },
         ],
       },
     ],

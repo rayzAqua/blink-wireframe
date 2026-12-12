@@ -27,7 +27,7 @@ và giải phóng phòng hoặc bàn.
 
 [Hợp đồng danh sách bill chờ chốt][pending-bills].
 
-[pending-bills]: https://github.com/Nexlink-group/nexlink-blink-backend/blob/d6120b837a9bdc223558163381ff99cc6462dc7c/docs/api/client/reference/bills.md#route-bill
+[pending-bills]: https://github.com/Nexlink-group/nexlink-blink-backend/blob/b686db3134b1f7452e74bf17952cda0fc50e6efc/docs/api/client/reference/bills.md#route-bill
 
 ## Màn chốt giá
 

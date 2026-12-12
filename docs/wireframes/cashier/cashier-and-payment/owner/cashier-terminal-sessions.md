@@ -19,4 +19,4 @@ quản lý terminal tại cơ sở.
 4. Nếu dữ liệu đã thay đổi hoặc thao tác thất bại, hiện lỗi và cho tải
    lại. Giữ đúng phạm vi cơ sở khi chuyển giữa các chi nhánh.
 
-[Tài liệu đối chiếu](https://github.com/Nexlink-group/nexlink-blink-backend/blob/d6120b837a9bdc223558163381ff99cc6462dc7c/docs/api/client/reference/cashier.md)
+[Tài liệu đối chiếu](https://github.com/Nexlink-group/nexlink-blink-backend/blob/b686db3134b1f7452e74bf17952cda0fc50e6efc/docs/api/client/reference/cashier.md)

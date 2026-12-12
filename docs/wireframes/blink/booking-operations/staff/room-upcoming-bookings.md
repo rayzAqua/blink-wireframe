@@ -31,4 +31,4 @@ Thu ngân dùng danh sách theo phòng của terminal, có phân trang và yêu
 cầu lượt trực hợp lệ cùng quyền đọc đơn. Luồng chọn phòng CTV vẫn theo
 chính sách hiển thị phòng riêng.
 
-[Tài liệu đối chiếu](https://github.com/Nexlink-group/nexlink-blink-backend/blob/d6120b837a9bdc223558163381ff99cc6462dc7c/docs/initiatives/booking/multi-booking-per-room-frontend-handoff.md)
+[Tài liệu đối chiếu](https://github.com/Nexlink-group/nexlink-blink-backend/blob/b686db3134b1f7452e74bf17952cda0fc50e6efc/docs/initiatives/booking/multi-booking-per-room-frontend-handoff.md)

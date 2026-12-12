@@ -16,8 +16,8 @@ quyền tạo chi nhánh mới thấy hành động này.
 
 ## 2. Danh mục màn hình
 
-Trước khi nhập thông tin và tải ảnh, người dùng chọn loại cơ sở
-**Đặt phòng** hoặc **Đặt bàn**. Giữ lựa chọn trong toàn bộ luồng.
+Trước khi nhập thông tin và tải ảnh, người dùng chọn loại cơ sở **Đặt phòng**
+hoặc **Đặt bàn**. Giữ lựa chọn trong toàn bộ luồng.
 
 | Mã    | Nội dung/đầu vào                                                   | Hành động và bước tiếp theo                           | Lỗi và kết quả                                           |
 | ----- | ------------------------------------------------------------------ | ----------------------------------------------------- | -------------------------------------------------------- |
@@ -28,8 +28,8 @@ Trước khi nhập thông tin và tải ảnh, người dùng chọn loại cơ
 | BR-05 | Chi nhánh hoạt động và chờ hậu kiểm                                | **Vào quản lý chi nhánh** → trang cơ sở               | Thất bại thì không hiện trạng thái thành công            |
 | BR-06 | Các lỗi chính (thiếu quyền, gói ngừng cung cấp, dữ liệu đã đổi...) | **Quay lại** → BR-01                                  | Mỗi lỗi nói rõ cách xử lý                                |
 
-Không có màn xác nhận riêng: bấm **Tạo chi nhánh** ở BR-04 là gửi và tạo thành công luôn.
-Tất cả màn BR nằm trong Flutter/PWA sau đăng nhập.
+Không có màn xác nhận riêng: bấm **Tạo chi nhánh** ở BR-04 là gửi và tạo thành
+công luôn. Tất cả màn BR nằm trong Flutter/PWA sau đăng nhập.
 
 ## 3. Bản đồ luồng
 
@@ -59,7 +59,12 @@ Thông tin chi nhánh và hình ảnh nằm trong **cùng một bước** (BR-02
 
 ### Thông tin có thể bổ sung sau — BBN-120
 
-Chọn loại cơ sở (đặt phòng hoặc đặt bàn) và gói nhân sự là bắt buộc. Tên, địa chỉ và giờ đều có thể bỏ qua. Không nhập tên dùng mã cơ sở, không nhập giờ dùng 00:00. Có thể bỏ qua phòng hoặc bàn ban đầu. Nếu thêm, tên và bảng giá có thể để trống. Bàn không có bảng giá. Áp dụng [luồng bổ sung thông tin sau](../../partner-registration/owner/business-progressive-registration.md) cho các thay đổi này.
+Chọn loại cơ sở (đặt phòng hoặc đặt bàn) và gói nhân sự là bắt buộc. Tên, địa
+chỉ và giờ đều có thể bỏ qua. Không nhập tên dùng mã cơ sở, không nhập giờ dùng
+00:00. Có thể bỏ qua phòng hoặc bàn ban đầu. Nếu thêm, tên và bảng giá có thể để
+trống. Bàn không có bảng giá. Áp dụng
+[luồng bổ sung thông tin sau](../../partner-registration/owner/business-progressive-registration.md)
+cho các thay đổi này.
 
 ### Không bắt buộc
 
@@ -83,8 +88,8 @@ Owner có thể:
 - bỏ qua và cấu hình sau;
 - tạo tầng trước rồi gắn phòng;
 - không dùng tầng và tạo danh sách phòng thẳng;
-- tải ảnh cho từng phòng hoặc bàn và nhập bảng giá nếu là cơ sở đặt phòng.
-  Khi dùng tầng, mỗi phòng hoặc bàn phải được gắn vào một tầng đã khai báo.
+- tải ảnh cho từng phòng hoặc bàn và nhập bảng giá nếu là cơ sở đặt phòng. Khi
+  dùng tầng, mỗi phòng hoặc bàn phải được gắn vào một tầng đã khai báo.
 
 **Tối đa 5 ảnh thường mỗi phòng hoặc bàn** ở bước này. Đủ 5 ảnh thì khóa nút
 thêm ảnh và báo giới hạn; khi chọn nhiều ảnh thì chỉ nhận số lượng còn trống và
@@ -94,9 +99,9 @@ Không hiển thị loại phòng legacy, trạng thái dọn phòng hoặc bả
 
 ## 8. Tạo chi nhánh và kết quả
 
-Bước cuối: bấm **Tạo chi nhánh** ở cuối BR-04 gửi toàn bộ (thông tin, hình ảnh, gói, tầng
-và phòng). Không có màn xác nhận hay tóm tắt riêng. Khi gửi, nút bị khóa và việc gửi lại
-cùng thao tác phải trả về kết quả cũ thay vì tạo trùng.
+Bước cuối: bấm **Tạo chi nhánh** ở cuối BR-04 gửi toàn bộ (thông tin, hình ảnh,
+gói, tầng và phòng). Không có màn xác nhận hay tóm tắt riêng. Khi gửi, nút bị
+khóa và việc gửi lại cùng thao tác phải trả về kết quả cũ thay vì tạo trùng.
 
 Sau thành công (BR-05):
 
@@ -105,8 +110,8 @@ Sau thành công (BR-05):
 - hiển thị nút vào quản lý chi nhánh;
 - gợi ý cấu hình phần đã bỏ qua.
 
-Backend tự cấp thông tin đăng nhập terminal Thu ngân khi tạo chi
-nhánh. Kết quả không tạo Manager hoặc hồ sơ nhân sự.
+Backend tự cấp thông tin đăng nhập terminal Thu ngân khi tạo chi nhánh. Kết quả
+không tạo Manager hoặc hồ sơ nhân sự.
 
 ## 9. Lỗi chính
 

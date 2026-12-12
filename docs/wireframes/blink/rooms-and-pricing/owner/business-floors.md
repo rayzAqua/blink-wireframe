@@ -7,9 +7,8 @@
 
 ## 1. Bề mặt sử dụng
 
-Luồng nằm trong **ứng dụng quản lý cơ sở**. Người có quyền xem phòng
-được xem danh sách tầng; thay đổi cấu trúc tầng và đóng/mở tầng là hai quyền
-riêng.
+Luồng nằm trong **ứng dụng quản lý cơ sở**. Người có quyền xem phòng được xem
+danh sách tầng; thay đổi cấu trúc tầng và đóng/mở tầng là hai quyền riêng.
 
 - **Người sử dụng:** Owner, Manager hoặc Vice Manager theo quyền được cấp.
 - **Nơi hiển thị:** 📱 **FLUTTER APP** hoặc 🖥️ **REACT PWA**.
@@ -52,8 +51,8 @@ Tất cả màn FLR nằm trong Flutter/PWA sau đăng nhập.
 
 Trong lúc người dùng đang sắp xếp, phòng chưa chọn tầng nằm trong nhóm tạm
 **Chưa xếp tầng**. Nút lưu bị khóa cho đến khi nhóm này trống. Đây chỉ là trạng
-thái trên giao diện trước khi gửi; Backend không lưu trạng thái nửa có tầng,
-nửa không tầng.
+thái trên giao diện trước khi gửi; Backend không lưu trạng thái nửa có tầng, nửa
+không tầng.
 
 ## 5. Tăng hoặc giảm số tầng
 
@@ -93,8 +92,8 @@ Màn chi tiết phòng cho chọn một tầng đang tồn tại của cùng cơ
 dùng tầng, không cho lưu phòng ở trạng thái chưa chọn tầng.
 
 Thao tác thay đổi cấu trúc tầng và chuyển phòng có thể phải chờ thao tác trước
-đó hoàn tất. Giao diện chỉ hiển thị trạng thái đang xử lý; đây không phải cơ
-chế khóa có tên người đang thao tác.
+đó hoàn tất. Giao diện chỉ hiển thị trạng thái đang xử lý; đây không phải cơ chế
+khóa có tên người đang thao tác.
 
 ## 9. Trạng thái và lỗi
 
@@ -106,5 +105,6 @@ chế khóa có tên người đang thao tác.
 
 ## 10. Minh họa phụ
 
-Xem [prototype tương tác tạo tầng](https://github.com/Nexlink-group/nexlink-blink-backend/blob/d6120b837a9bdc223558163381ff99cc6462dc7c/docs/initiatives/business-floors/floor-creation-flow.html). Prototype là minh
-họa thao tác; tài liệu này là nguồn mô tả phạm vi hiện hành.
+Xem
+[prototype tương tác tạo tầng](https://github.com/Nexlink-group/nexlink-blink-backend/blob/b686db3134b1f7452e74bf17952cda0fc50e6efc/docs/initiatives/business-floors/floor-creation-flow.html).
+Prototype là minh họa thao tác; tài liệu này là nguồn mô tả phạm vi hiện hành.

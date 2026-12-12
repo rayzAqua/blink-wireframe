@@ -1,5 +1,4 @@
-import type { IconName } from '../domain/icons.ts';
-import type { Block, ButtonSpec, EnvironmentId } from '../domain/types.ts';
+import type { AppBarAction, Block, ButtonSpec, EnvironmentId } from '../domain/types.ts';
 
 /** Fields shared by every Owner screen shown inside the app. */
 export const inApp = (actor = 'Owner Karaoke') => ({
@@ -10,7 +9,7 @@ export const inApp = (actor = 'Owner Karaoke') => ({
 export const bar = (
   title: string,
   back = true,
-  actions?: IconName[],
+  actions?: AppBarAction[],
 ): Block => ({
   type: 'appBar',
   title,

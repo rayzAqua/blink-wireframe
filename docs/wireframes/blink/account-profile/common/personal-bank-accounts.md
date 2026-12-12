@@ -24,4 +24,4 @@ tài khoản đang là mặc định. Thành công thì tải lại danh sách.
 Dùng API `/me/bank-accounts`. Luồng riêng cho tài khoản cơ sở nằm trong
 [Hồ sơ cơ sở](../../businesses-and-branches/owner/business-settings.md).
 
-[Tài liệu đối chiếu](https://github.com/Nexlink-group/nexlink-blink-backend/blob/d6120b837a9bdc223558163381ff99cc6462dc7c/src/modules/users/controllers/me-bank-accounts.controller.ts)
+[Tài liệu đối chiếu](https://github.com/Nexlink-group/nexlink-blink-backend/blob/b686db3134b1f7452e74bf17952cda0fc50e6efc/src/modules/users/controllers/me-bank-accounts.controller.ts)

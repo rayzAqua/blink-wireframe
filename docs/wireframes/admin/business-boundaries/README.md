@@ -6,7 +6,7 @@
 > - **Trạng thái BE:** Mục lục tra cứu. Trạng thái theo từng tài liệu được
 >   dẫn.
 
-[← Nghiệp vụ](https://github.com/Nexlink-group/nexlink-blink-backend/blob/d6120b837a9bdc223558163381ff99cc6462dc7c/docs/product/business-rules/business-boundaries/README.md) ·
+[← Nghiệp vụ](https://github.com/Nexlink-group/nexlink-blink-backend/blob/b686db3134b1f7452e74bf17952cda0fc50e6efc/docs/product/business-rules/business-boundaries/README.md) ·
 [Tra cứu theo vai trò](../../README.md)
 
 - [Điều chỉnh màn hình Admin Blink](blink-admin/admin-completion.md) · Blink

@@ -37,6 +37,6 @@ quyền `report:revenue:read` tại cơ sở đang chọn.
    vẫn hợp lệ nhưng thiếu quyền, đóng báo cáo và hiện lý do. Lỗi tải
    tạm thời cho thử lại với kỳ đã chọn.
 
-[Hợp đồng doanh thu Thu ngân](https://github.com/Nexlink-group/nexlink-blink-backend/blob/d6120b837a9bdc223558163381ff99cc6462dc7c/docs/api/client/reference/cashier.md#doanh-thu-ca-thu-ngân--bbn-148).
+[Hợp đồng doanh thu Thu ngân](https://github.com/Nexlink-group/nexlink-blink-backend/blob/b686db3134b1f7452e74bf17952cda0fc50e6efc/docs/api/client/reference/cashier.md#doanh-thu-ca-thu-ngân--bbn-148).
 
-[Tài liệu đối chiếu](https://github.com/Nexlink-group/nexlink-blink-backend/blob/d6120b837a9bdc223558163381ff99cc6462dc7c/docs/api/client/reference/reports.md#doanh-thu-theo-khoảng-ngày-cơ-sở--bfr-136)
+[Tài liệu đối chiếu](https://github.com/Nexlink-group/nexlink-blink-backend/blob/b686db3134b1f7452e74bf17952cda0fc50e6efc/docs/api/client/reference/reports.md#doanh-thu-theo-khoảng-ngày-cơ-sở--bfr-136)

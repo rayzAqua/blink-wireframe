@@ -72,6 +72,11 @@ const screens: Screen[] = [
         { label: 'Đặt lại mật khẩu', variant: 'secondary', goto: 'CSH-03' },
         { label: 'Vô hiệu hoá', variant: 'danger', goto: 'CSH-04' },
       ),
+      {
+        type: 'listGroup',
+        label: 'Trạng thái trong bản xem trước',
+        rows: [{ title: 'Lỗi và giới hạn quyền truy cập', goto: 'CSH-05' }],
+      },
     ],
   },
   {

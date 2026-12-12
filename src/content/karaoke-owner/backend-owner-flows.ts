@@ -74,7 +74,7 @@ export const ownerBackendFlows: Flow[] = [
       field('Hotline', '0901 234 567', 'Nếu hotline trùng, hãy nhập một số khác.'),
       note('Ảnh mới hiển thị sau khi xử lý xong.'),
       menu(['Thay ảnh cơ sở', 'BIZ-10']),
-    ], { label: 'Lưu hồ sơ', goto: 'BIZ-01', carryFields: profileFields }, [{ ...back('BIZ-01'), carryFields: profileFields }]),
+    ], { label: 'Lưu hồ sơ', goto: 'BIZ-01', carryFields: profileFields }, [{ ...back('BIZ-01'), carryFields: profileFields }, action('Xem trạng thái cơ sở bị giới hạn', 'BIZ-09')]),
     screen('BIZ-03', 'Giờ hoạt động', 'Hồ sơ và giờ hoạt động', 'Xem tác động trước khi lưu giờ mới',
       ['Giờ mở cửa và giờ kết thúc ngày vận hành'], [
       field('Giờ mở cửa', '09:00'), values(['Kết thúc ngày hoạt động', '09:00 hôm sau']),
@@ -239,14 +239,16 @@ export const ownerBackendFlows: Flow[] = [
     screen('CTV-01', 'CTV tại cơ sở', 'Quản trị cơ sở', 'Tìm CTV nguồn hoặc CTV đã chặn',
       ['Cơ sở, ảnh đại diện, biệt danh và trạng thái'], [
       values(['Cơ sở', branch]), field('Tìm theo biệt danh'),
-      menu(['Linh · Quán nguồn', 'CTV-02'], ['Danh sách đã chặn', 'CTV-05']),
+      menu(['Linh · Quán nguồn', 'CTV-02'], ['Danh sách đã chặn', 'CTV-05'],
+        ['QR đăng ký CTV', 'collaborator-registration/CTV-07'],
+        ['Nhóm CTV hợp tác', 'business-group-partnership/CGP-01']),
     ], action('Mời cộng tác viên', 'single-use-invitation/INV-01')),
     screen('CTV-02', 'Chi tiết cộng tác viên', 'Danh sách CTV hoặc đơn của CTV', 'Xem quan hệ tại cơ sở',
       ['Biệt danh, quán nguồn và trạng thái chặn'], [
       { type: 'profile', name: 'Linh', subtitle: 'CTV nguồn của Nhà hàng An Phú' },
       values(['Trạng thái tại quán', 'Đang cộng tác']),
       menu(['Thống kê', 'CTV-07']),
-    ], action('Chặn tại quán', 'CTV-03'), [back('CTV-01')]),
+    ], action('Chặn tại quán', 'CTV-03'), [action('Xem trường hợp CTV ngoài nguồn', 'CTV-09'), back('CTV-01')]),
     screen('CTV-03', 'Chặn CTV tại quán', 'Chi tiết cộng tác viên', 'Xác nhận tác động và lý do',
       ['Biệt danh, cơ sở và đơn bị ảnh hưởng'], [
       alert('Linh sẽ mất quán nguồn tại Nhà hàng An Phú. Đơn chờ xác nhận sẽ bị hủy. Đơn đã xác nhận, đơn đang sử dụng và hoa hồng đã phát sinh được giữ.', 'warning'),
@@ -292,7 +294,7 @@ export const ownerBackendFlows: Flow[] = [
     screen('INV-02', 'Đã tạo link mời', 'Tạo link mời', 'Chia sẻ link với người được mời',
       ['Link và hạn dùng'], [
       values(['Link minh họa', 'blink.nexlink.vn/loi-moi-ctv/vi-du'], ['Hạn sử dụng', '7 ngày']),
-    ], action('Xem trang công khai', 'INV-PUB'), [{ label: 'Sao chép link', copyText: 'https://blink.nexlink.vn/loi-moi-ctv/vi-du' }, back('INV-01')]),
+    ], action('Xem trang công khai', 'INV-PUB'), [{ label: 'Sao chép link', copyText: 'https://blink.nexlink.vn/loi-moi-ctv/vi-du' }, action('Xem phản hồi sau khi sao chép', 'INV-03'), back('INV-01')]),
     screen('INV-03', 'Đã sao chép link mời', 'Sao chép link', 'Xem phản hồi khi sao chép',
       ['Link mời và thời hạn'], [values(['Hạn sử dụng', '7 ngày']), { type: 'toast', text: 'Đã sao chép link mời' }],
     back('INV-02')),
@@ -455,7 +457,7 @@ export const ownerBackendFlows: Flow[] = [
         { title: 'Phòng 102', subtitle: 'Đang sử dụng · 00:42', badge: 'Đang sử dụng', tone: 'info' },
         { title: 'Phòng 103', badge: 'Đã đặt', tone: 'warning' },
       ] },
-    ], action('Xem báo cáo doanh thu', 'revenue-report/REV-01'), [action('Xem Home nhân sự và CTV', 'HOM-02')]),
+    ], action('Xem báo cáo doanh thu', 'revenue-report/REV-01'), [action('Xem Home nhân sự và CTV', 'HOM-02'), action('Xem trạng thái lỗi tải', 'HOM-03')]),
     screen('HOM-02', 'Trang chủ nhân sự và CTV', 'Sau đăng nhập tại cơ sở', 'Theo dõi các đơn của mình',
       ['Đơn đã tạo hôm nay và đơn đang xử lý tại quán'], [
       values(['Đơn tôi tạo hôm nay', '3'], ['Đơn tôi đang xử lý', '2']),

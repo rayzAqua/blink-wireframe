@@ -33,6 +33,7 @@ export interface BlockContext {
   go: (target: string, fields?: Record<string, string>) => void;
   canGoBack: boolean;
   goBack: () => void;
+  focusField: (label: string) => void;
   checks: Record<string, boolean>;
   fields: Record<string, string>;
   setField: (label: string, value: string) => void;
@@ -66,8 +67,7 @@ export function Buttons({
           key={`${button.label}-${index}`}
           variant={button.variant ?? (index === 0 ? 'primary' : 'secondary')}
           fullWidth
-          disabled={actionDisabled(button, ctx.fields, ctx.checks)}
-          title={!button.goto && !button.feedback && !button.copyText ? 'Chỉ minh họa' : undefined}
+          disabled={actionDisabled(button, ctx.fields, ctx.checks) || (!button.goto && !button.feedback && !button.copyText)}
           onClick={async () => {
             if (button.copyText) {
               try {
@@ -120,8 +120,17 @@ export function BlockView({
           )}
           <h2 className="blocks__app-bar-title">{block.title}</h2>
           {!isPublic &&
-            block.actions?.map((name) => (
-              <span key={name}>{renderIcon(name, 18)}</span>
+            block.actions?.map(action => (
+              <Button
+                key={action.label}
+                variant="ghost"
+                size="sm"
+                aria-label={action.label}
+                title={action.label}
+                onClick={() => 'goto' in action ? ctx.go(action.goto) : ctx.focusField(action.focusField)}
+              >
+                {renderIcon(action.icon, 18)}
+              </Button>
             ))}
         </header>
       );
@@ -177,21 +186,17 @@ export function BlockView({
       );
       return (
         <div className="blocks__hero">
-          {block.goto ? (
-            <div
-              role="button"
-              tabIndex={0}
-              className="blocks__hero-main blocks__hero-main--tap"
-              onClick={() => ctx.go(block.goto as string)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') ctx.go(block.goto as string);
-              }}
-            >
-              {main}
-            </div>
-          ) : (
-            <div className="blocks__hero-main">{main}</div>
-          )}
+          <div className="blocks__hero-main">
+            {block.goto && (
+              <button
+                type="button"
+                className="blocks__hero-main-link"
+                aria-label={`Mở chi tiết ${block.title}`}
+                onClick={() => ctx.go(block.goto!)}
+              />
+            )}
+            {main}
+          </div>
           {block.action && (
             <div className="blocks__hero-action">
               <Button
@@ -319,10 +324,17 @@ export function BlockView({
       );
     case 'progress':
       return <Progress label={block.label} value={block.value} showValue />;
-    case 'cardList':
+    case 'cardList': {
+      const normalize = (text: string) => text.toLocaleLowerCase('vi').normalize('NFD')
+        .replace(/\p{M}/gu, '').replaceAll('đ', 'd');
+      const query = block.filterField ? normalize(ctx.fields[block.filterField]?.trim() ?? '') : '';
+      const items = query ? block.items.filter(item =>
+        normalize([item.title, item.subtitle, item.badge].join(' ')).includes(query),
+      ) : block.items;
+      if (query && !items.length) return <p className="blocks__muted">Không tìm thấy mục phù hợp.</p>;
       return (
         <div className="blocks__cards">
-          {block.items.map((item, index) => {
+          {items.map((item, index) => {
             const body = (
               <>
                 {item.icon && renderIcon(item.icon, 18)}
@@ -354,6 +366,7 @@ export function BlockView({
           })}
         </div>
       );
+    }
     case 'table':
       return (
         <Table
@@ -373,7 +386,7 @@ export function BlockView({
           variant={block.variant}
           title={block.title}
           action={
-            block.actionLabel ? (
+            block.actionLabel && block.goto ? (
               <Button
                 size="sm"
                 variant="secondary"
@@ -394,7 +407,7 @@ export function BlockView({
           title={block.title}
           description={block.text}
           action={
-            block.actionLabel ? (
+            block.actionLabel && block.goto ? (
               <Button
                 size="sm"
                 onClick={() => block.goto && ctx.go(block.goto)}
@@ -506,6 +519,7 @@ function FieldView({ block, ctx }: { block: Extract<Block, { type: 'field' }>; c
       return (
         <Input
           type={block.inputType}
+          data-preview-field={block.label}
           label={block.label}
           value={value}
           disabled={block.disabled}

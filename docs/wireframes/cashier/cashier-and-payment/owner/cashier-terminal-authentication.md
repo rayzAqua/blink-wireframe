@@ -7,15 +7,15 @@
 
 ## 1. Phạm vi hiện hành
 
-Màn hình nằm trong **ứng dụng quản lý cơ sở**. Nó cho phép Owner,
-Manager và Vice Manager theo quyền thực tế xem trạng thái credential; xem lại,
-đặt lại hoặc vô hiệu hóa mật khẩu.
+Màn hình nằm trong **ứng dụng quản lý cơ sở**. Nó cho phép Owner, Manager và
+Vice Manager theo quyền thực tế xem trạng thái credential; xem lại, đặt lại hoặc
+vô hiệu hóa mật khẩu.
 
 - **Nơi hiển thị:** 📱 **FLUTTER APP** hoặc 🖥️ **REACT PWA**.
 - **Điểm vào:** Quản lý cơ sở → Thu ngân → Thông tin đăng nhập.
 
-Đăng nhập terminal và gắn ca có luồng riêng tại
-[trang Thu ngân](../README.md). Đăng nhập nhanh vẫn là phạm vi tương lai.
+Đăng nhập terminal và gắn ca có luồng riêng tại [trang Thu ngân](../README.md).
+Đăng nhập nhanh vẫn là phạm vi tương lai.
 
 ## 2. Danh mục màn hình
 
@@ -38,8 +38,8 @@ Hiển thị:
 - thời điểm mật khẩu được thay gần nhất;
 - nút hành động theo quyền.
 
-Không dùng QR. Người dùng không tự đặt mật khẩu và mật khẩu không được suy ra
-từ tên, hotline hoặc số điện thoại của cơ sở.
+Không dùng QR. Người dùng không tự đặt mật khẩu và mật khẩu không được suy ra từ
+tên, hotline hoặc số điện thoại của cơ sở.
 
 ## 4. Xem lại mật khẩu
 
@@ -108,6 +108,7 @@ ghi mật khẩu.
 
 ## 8. Minh họa tổng thể tương lai
 
-[`cashier-terminal-flow.html`](https://github.com/Nexlink-group/nexlink-blink-backend/blob/d6120b837a9bdc223558163381ff99cc6462dc7c/docs/initiatives/cashier-terminal-authentication/cashier-terminal-flow.html) mô phỏng toàn bộ
-luồng mục tiêu. Backend đã triển khai đăng nhập terminal, quản lý phiên và
-gắn ca. Phần đăng nhập nhanh trong bản mô phỏng vẫn là thiết kế tương lai.
+[`cashier-terminal-flow.html`](https://github.com/Nexlink-group/nexlink-blink-backend/blob/b686db3134b1f7452e74bf17952cda0fc50e6efc/docs/initiatives/cashier-terminal-authentication/cashier-terminal-flow.html)
+mô phỏng toàn bộ luồng mục tiêu. Backend đã triển khai đăng nhập terminal, quản
+lý phiên và gắn ca. Phần đăng nhập nhanh trong bản mô phỏng vẫn là thiết kế
+tương lai.

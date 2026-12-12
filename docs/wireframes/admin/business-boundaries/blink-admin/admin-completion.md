@@ -27,7 +27,7 @@ lỗi, cho thử lại. Khi đổi cơ sở, tải dữ liệu đúng cơ sở m
 4. Cơ sở đang bị hạn chế vẫn có thể được Admin sửa hồ sơ theo quyền.
    Khi cơ sở đã chấm dứt hoặc đã xóa, hiển thị lỗi theo API.
 
-[Hợp đồng cập nhật hồ sơ Admin](https://github.com/Nexlink-group/nexlink-blink-backend/blob/d6120b837a9bdc223558163381ff99cc6462dc7c/docs/api/client/reference/admin.md#cập-nhật-hồ-sơ-chính-thức-của-cơ-sở).
+[Hợp đồng cập nhật hồ sơ Admin](https://github.com/Nexlink-group/nexlink-blink-backend/blob/b686db3134b1f7452e74bf17952cda0fc50e6efc/docs/api/client/reference/admin.md#cập-nhật-hồ-sơ-chính-thức-của-cơ-sở).
 
 ### Tra cứu phòng và bảng giá
 

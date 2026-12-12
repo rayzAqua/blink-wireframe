@@ -21,4 +21,4 @@ thao tác có API cho luồng đó.
 
 Danh sách quản lý lời mời và thu hồi từng link nằm ngoài phần API này.
 
-[Tài liệu đối chiếu](https://github.com/Nexlink-group/nexlink-blink-backend/blob/d6120b837a9bdc223558163381ff99cc6462dc7c/docs/api/client/reference/collaborators.md)
+[Tài liệu đối chiếu](https://github.com/Nexlink-group/nexlink-blink-backend/blob/b686db3134b1f7452e74bf17952cda0fc50e6efc/docs/api/client/reference/collaborators.md)

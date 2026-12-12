@@ -57,6 +57,13 @@ const screens: Screen[] = [
         { label: 'Thay đổi tầng', goto: 'FLR-02' },
         { label: 'Đóng hoặc mở tầng', variant: 'secondary', goto: 'FLR-04' },
       ),
+      {
+        type: 'listGroup',
+        label: 'Trạng thái trong bản xem trước',
+        rows: [
+          { title: 'Xem cơ sở không dùng tầng', goto: 'FLR-05' },
+        ],
+      },
     ],
   },
   {
@@ -138,8 +145,16 @@ const screens: Screen[] = [
       { type: 'text', text: 'Phòng 301 sẽ nằm ở Tầng 3.' },
       buttons(
         { label: 'Lưu cấu hình', goto: 'FLR-01' },
+        { label: 'Tắt cơ chế tầng', variant: 'secondary', goto: 'FLR-06' },
         { label: 'Quay lại', variant: 'secondary', goto: 'FLR-02' },
       ),
+      {
+        type: 'listGroup',
+        label: 'Trạng thái trong bản xem trước',
+        rows: [
+          { title: 'Lỗi khi đổi cấu trúc tầng', goto: 'FLR-07' },
+        ],
+      },
     ],
   },
   {

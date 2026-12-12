@@ -61,6 +61,7 @@ interface ScreenSpec {
   errors?: string[];
   layout: Block[];
   environment?: EnvironmentId;
+  previewUrl?: string;
   actor?: string;
   back?: boolean;
 }
@@ -79,6 +80,7 @@ export function flow(
     id: step.id,
     title: step.title,
     environment: step.environment ?? 'FLUTTER_APP',
+    previewUrl: step.previewUrl,
     actor: step.actor ?? actor,
     entryPoint: step.from,
     objective: step.goal,

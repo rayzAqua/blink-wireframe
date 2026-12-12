@@ -122,7 +122,7 @@ export const cashierFlows: Flow[] = [{
     screen({ id: 'COP-05', title: 'Đơn Hotline đã xác nhận', actor: terminal[0], entryPoint: 'Tạo Hotline hoặc chọn đơn đã xác nhận ở bảng phòng', visibleData: ['Thông tin khách, phòng, giờ dự kiến, nhãn và hạn đến'], primaryAction: 'Bắt đầu hát', nextScreen: 'COP-17' },
       context, hotlineDetail, alert('Đã xác nhận · Tự hủy nếu chưa mở phòng lúc 19:30.', 'info'), actions(['Bắt đầu hát', 'COP-17'], ['Sửa hoặc đổi lịch', 'COP-14'], ['Hủy đơn', 'COP-15'])),
     screen({ id: 'COP-06', title: 'Phòng đang sử dụng', actor: terminal[0], entryPoint: 'Bắt đầu hát hoặc mở phòng vãng lai', visibleData: ['Giờ mở thực tế, phòng, đơn và món theo quyền'], primaryAction: 'Hoàn thành đơn', nextScreen: 'COP-12' },
-      context, detail, data(['Mở phòng', '19:02']), rows(['Món đã gọi', 'Xem hoặc sửa món theo quyền và quyền lợi Max360', 'COP-18'], ['Lịch sử chơi', 'Tra cứu các đoạn sử dụng phòng', 'COP-20'], ['Lịch sử thao tác', 'Người thực hiện và thời điểm', 'COP-16']),
+      context, detail, data(['Mở phòng', '19:02']), rows(['Món đã gọi', 'Xem hoặc sửa món theo quyền và quyền lợi Max360', 'COP-18'], ['Lịch sử chơi', 'Tra cứu các đoạn sử dụng phòng', 'COP-20'], ['Lịch sử thao tác', 'Người thực hiện và thời điểm', 'COP-16'], ['Lịch P.201', 'Xem các lượt còn giữ chỗ của phòng này', 'COP-13']),
       actions(['Hoàn thành đơn', 'COP-12'], ['Đổi phòng', 'COP-19'], ['Về bảng phòng', 'COP-02'])),
     screen({ id: 'COP-07', title: 'Bảng giá P.201', actor: terminal[0], entryPoint: 'Bảng phòng → Xem bảng giá', visibleData: ['Từng khung giờ và giá mỗi giờ'], primaryAction: 'Quay về bảng phòng', nextScreen: 'COP-02', errorsOrOutcomes: ['Phân biệt chưa có bảng giá với lỗi tải. Cơ sở đặt bàn ẩn giá giờ và bảng giá.'] },
       context, { type: 'table', columns: ['Từ', 'Đến', 'Giá mỗi giờ'], rows: [['09:00', '18:00', '210.000 đ'], ['18:00', '03:00', '320.000 đ']] }, actions(['Về bảng phòng', 'COP-02'], ['Lỗi tải bảng giá', 'COP-60'])),
@@ -280,7 +280,7 @@ export const cashierFlows: Flow[] = [{
       roomCard('P.202 · Tầng 2', 'Đã đặt · 420.000 đ/giờ', 'COP-05', [
         ['19:00–23:00 · Đã xác nhận', 'BBN-189 · Hotline', 'COP-05'],
       ]),
-      actions(['Xem mẫu sau check-out', 'COP-02'])),
+      actions(['Xem lịch đầy đủ P.201', 'COP-13'], ['Xem mẫu sau check-out', 'COP-02'])),
     screen({ id: 'COP-52', title: 'Có thể kết thúc đơn', actor: terminal[0], entryPoint: 'Gỡ dòng món chờ cuối cùng và mở lại check-out', visibleData: ['Cùng đơn và trạng thái đã xử lý món chờ'], primaryAction: 'Xác nhận kết thúc', nextScreen: 'bill-settlement/BIL-02' },
       context, detail, data(['Mở', '19:02'], ['Kết thúc', '22:30'], ['Món đang chờ', '0']),
       actions(['Xác nhận kết thúc', 'bill-settlement/BIL-02'])),

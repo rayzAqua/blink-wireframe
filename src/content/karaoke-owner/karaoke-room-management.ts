@@ -2,7 +2,7 @@ import type { Block, Flow, Screen } from '../../domain/types.ts';
 import { bar, buttons, inApp } from '../helpers.ts';
 
 const rooms = (grouped: boolean): Block[] => [
-  bar('Phòng', true, ['search']),
+  bar('Phòng', true, [{ icon: 'search', label: 'Tìm phòng', focusField: 'Tìm phòng' }]),
   {
     type: 'field',
     kind: 'input',
@@ -13,7 +13,7 @@ const rooms = (grouped: boolean): Block[] => [
     ? ([
         { type: 'heading', text: 'Tầng 1 · Đang mở' },
         {
-          type: 'cardList',
+          type: 'cardList', filterField: 'Tìm phòng',
           items: [
             {
               icon: 'door-open',
@@ -35,7 +35,7 @@ const rooms = (grouped: boolean): Block[] => [
         },
         { type: 'heading', text: 'Tầng 2 · Đã đóng' },
         {
-          type: 'cardList',
+          type: 'cardList', filterField: 'Tìm phòng',
           items: [
             {
               icon: 'door-open',
@@ -50,7 +50,7 @@ const rooms = (grouped: boolean): Block[] => [
       ] as NonNullable<Screen['layout']>)
     : ([
         {
-          type: 'cardList',
+          type: 'cardList', filterField: 'Tìm phòng',
           items: [
             {
               icon: 'door-open',
@@ -80,6 +80,16 @@ const rooms = (grouped: boolean): Block[] => [
         },
       ] as NonNullable<Screen['layout']>)),
   buttons({ label: 'Tạo phòng', goto: 'ROOM-02' }),
+  {
+    type: 'listGroup',
+    label: 'Trạng thái trong bản xem trước',
+    rows: [
+      grouped ? { title: 'Xem danh sách không chia tầng', goto: 'ROOM-01' }
+        : { title: 'Xem danh sách theo tầng', goto: 'ROOM-06' },
+      { title: 'Danh sách chưa có phòng', goto: 'ROOM-07' },
+      { title: 'Không có quyền hoặc dữ liệu đã đổi', goto: 'ROOM-08' },
+    ],
+  },
 ];
 
 const roomForm = (

@@ -15,7 +15,8 @@ export const subscriptions = adminFlow('subscriptions', 'Danh mục gói nhân s
           ['Khởi đầu', 'STARTER', 'Miễn phí', 'Đang cung cấp', '3', '—', '02/12'])],
       actions: [action('Tạo gói', 'SUB-11'), action('Sửa bản nháp Nâng cao', 'SUB-02', 'secondary'),
         action('Mở gói Chuyên nghiệp', 'SUB-05', 'secondary'), action('Mở gói Cơ bản', 'SUB-13', 'secondary'),
-        action('Cấu hình vòng đời', 'subscription-lifecycle-settings/LIFE-01', 'secondary')],
+        action('Cấu hình vòng đời', 'subscription-lifecycle-settings/LIFE-01', 'secondary'),
+        action('Yêu cầu đổi gói từ cơ sở', 'subscription-requests-admin/ADM-01', 'secondary')],
       errorsOrOutcomes: ['Danh sách rỗng: gợi ý tạo gói.', 'Lỗi tải: thử lại.', 'Thiếu quyền: hiển thị quyền cần có.'],
     }),
     adminScreen({

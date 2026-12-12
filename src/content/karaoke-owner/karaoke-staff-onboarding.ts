@@ -1,5 +1,6 @@
 import type { Flow, Screen } from '../../domain/types.ts';
 import { bar, buttons, inApp } from '../helpers.ts';
+import { recipientWebScreens } from './recipient-web.ts';
 
 const manager = 'Owner, Manager hoặc Vice Manager tạo lời mời';
 const invitee = 'Người được mời';
@@ -141,6 +142,7 @@ const screens: Screen[] = [
       buttons(
         { label: 'Sao chép link', copyText: 'https://blink.nexlink.vn/invite#vi-du-nhan-su' },
         { label: 'Sao chép để chia sẻ', variant: 'secondary', copyText: 'https://blink.nexlink.vn/invite#vi-du-nhan-su', feedback: 'Đã sao chép link mẫu. Dán link vào kênh bạn muốn chia sẻ.' },
+        { label: 'Xem trang người nhận', variant: 'secondary', goto: 'ONB-PUB' },
         { label: 'Thu hồi lời mời', variant: 'danger', goto: 'ONB-04' },
         { label: 'Về danh sách', variant: 'ghost', goto: 'ONB-01' },
       ),
@@ -222,6 +224,13 @@ const screens: Screen[] = [
         { label: 'Mở ứng dụng Blink', goto: 'ONB-TRN' },
         { label: 'Tiếp tục trên web', variant: 'secondary', goto: 'ONB-TRN' },
       ),
+      {
+        type: 'listGroup',
+        label: 'Trạng thái trong bản xem trước',
+        rows: [
+          { title: 'Link mời không dùng được', goto: 'ONB-PUB2' },
+        ],
+      },
     ],
   },
   {
@@ -269,7 +278,7 @@ const screens: Screen[] = [
       },
       buttons(
         { label: 'Mở ứng dụng Blink', goto: 'ONB-05' },
-        { label: 'Tiếp tục trên web', variant: 'secondary', goto: 'ONB-05' },
+        { label: 'Tiếp tục trên web', variant: 'secondary', goto: 'ONB-05-WEB' },
       ),
     ],
   },
@@ -329,6 +338,13 @@ const screens: Screen[] = [
         { label: 'Xác nhận', goto: 'ONB-07' },
         { label: 'Từ chối', variant: 'secondary', goto: 'ONB-09' },
       ),
+      {
+        type: 'listGroup',
+        label: 'Trạng thái trong bản xem trước',
+        rows: [
+          { title: 'Lỗi khi nhận lời mời', goto: 'ONB-10' },
+        ],
+      },
     ],
   },
   {
@@ -501,7 +517,7 @@ export const karaokeStaffOnboarding: Flow = {
   summary:
     'Cấp quản lý tạo lời mời nhân sự, người nhận mở link công khai, đăng nhập, xác nhận và hoàn thiện hồ sơ công việc trong ứng dụng.',
   actors: ['Owner, Manager hoặc Vice Manager', 'Người được mời'],
-  environments: ['FLUTTER_APP', 'WEB_PUBLIC', 'TRANSITION'],
-  screens,
+  environments: ['FLUTTER_APP', 'REACT_PWA', 'WEB_PUBLIC', 'TRANSITION'],
+  screens: [...screens, ...recipientWebScreens(screens, ['ONB-05', 'ONB-06', 'ONB-07', 'ONB-08', 'ONB-09', 'ONB-10'])],
   source: 'docs/wireframes/blink/staff-registration/owner/business-staff-onboarding.md',
 };

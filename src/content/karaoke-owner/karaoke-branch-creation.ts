@@ -56,6 +56,13 @@ const screens: Screen[] = [
         muted: true,
       },
       buttons({ label: 'Tạo chi nhánh', goto: 'BR-02' }),
+      {
+        type: 'listGroup',
+        label: 'Trạng thái trong bản xem trước',
+        rows: [
+          { title: 'Không đủ quyền tạo chi nhánh', goto: 'BR-06' },
+        ],
+      },
     ],
   },
   {
@@ -233,6 +240,13 @@ const screens: Screen[] = [
         { label: 'Tạo chi nhánh', goto: 'BR-05' },
         { label: 'Quay lại', variant: 'secondary', goto: 'BR-03', carryFields: branchFields },
       ),
+      {
+        type: 'listGroup',
+        label: 'Trạng thái trong bản xem trước',
+        rows: [
+          { title: 'Lỗi khi tạo chi nhánh', goto: 'BR-06' },
+        ],
+      },
     ],
   },
   {

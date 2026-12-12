@@ -16,4 +16,4 @@
 
 [API lịch sử gửi tin][notification-history-api].
 
-[notification-history-api]: https://github.com/Nexlink-group/nexlink-blink-backend/blob/d6120b837a9bdc223558163381ff99cc6462dc7c/src/modules/admin/controllers/admin-notifications.controller.ts
+[notification-history-api]: https://github.com/Nexlink-group/nexlink-blink-backend/blob/b686db3134b1f7452e74bf17952cda0fc50e6efc/src/modules/admin/controllers/admin-notifications.controller.ts

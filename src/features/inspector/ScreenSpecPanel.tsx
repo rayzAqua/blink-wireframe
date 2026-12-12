@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { lazy, Suspense, useState } from 'react';
 import {
   FileText,
   User,
@@ -15,6 +15,26 @@ import { useSelection, useWorkspace } from '../workspace';
 import { ENVIRONMENTS } from '../../domain/environments';
 import { Badge } from '../../shared/ui';
 import './ScreenSpecPanel.css';
+
+const ScreenDocuments = lazy(() => import('./ScreenDocuments'));
+
+function DocumentSection({ source }: { source: string }) {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <details className="spec-block spec-documents" onToggle={(event) => setIsOpen(event.currentTarget.open)}>
+      <summary>
+        <FolderGit2 size={15} aria-hidden="true" />
+        Tài liệu và tham chiếu
+      </summary>
+      {isOpen && (
+        <Suspense fallback={<p role="status">Đang tải tài liệu…</p>}>
+          <ScreenDocuments source={source} />
+        </Suspense>
+      )}
+    </details>
+  );
+}
 
 export const ScreenSpecPanel: React.FC = () => {
   const { activeFlow, activeScreen } = useSelection();
@@ -56,6 +76,8 @@ export const ScreenSpecPanel: React.FC = () => {
           </div>
           <h3 style={{ fontSize: '1.05rem', lineHeight: 1.25 }}>{activeScreen.title}</h3>
         </div>
+
+        <DocumentSection key={activeFlow.source} source={activeFlow.source} />
 
         {/* Access: public link page or in-app screen */}
         <div className="spec-block">
@@ -173,15 +195,6 @@ export const ScreenSpecPanel: React.FC = () => {
           </div>
         )}
 
-        {/* Initiative Source Link */}
-        <div className="spec-block" style={{ marginTop: 'auto', paddingTop: '12px', borderTop: '1px solid var(--color-border-subtle)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: 'var(--color-text-subtle)' }}>
-            <FolderGit2 size={13} />
-            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              {activeFlow.source}
-            </span>
-          </div>
-        </div>
       </div>
     </aside>
   );

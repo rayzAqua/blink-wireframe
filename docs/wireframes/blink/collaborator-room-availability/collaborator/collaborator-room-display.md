@@ -7,7 +7,7 @@
 >   theo quyền.
 
 Nền tảng: Flutter hoặc React PWA đã đăng nhập; không có màn hình public.
-Thiết kế: [chính sách hiển thị](https://github.com/Nexlink-group/nexlink-blink-backend/blob/d6120b837a9bdc223558163381ff99cc6462dc7c/docs/initiatives/collaborator-booking/room-display-design.md).
+Thiết kế: [chính sách hiển thị](https://github.com/Nexlink-group/nexlink-blink-backend/blob/b686db3134b1f7452e74bf17952cda0fc50e6efc/docs/initiatives/collaborator-booking/room-display-design.md).
 
 ## Trang chủ quán
 

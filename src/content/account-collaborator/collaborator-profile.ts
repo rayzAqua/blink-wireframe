@@ -1,3 +1,4 @@
+import { buttons } from '../helpers.ts';
 import { act, alert, check, choices, empty, flow, info, input, menu, submit } from './layout.ts';
 
 import { acceptCollaboratorTerms, collaboratorTerms } from './collaborator-booking.ts';
@@ -6,6 +7,8 @@ const orders = 'collaborator-booking/BOOK-05';
 const commission = 'commission-history/COMM-02';
 const workProfile = 'collaborator-work-profile/WORK-01';
 const sourceBusiness = 'collaborator-source-business/SRC-01';
+const registrationQrLink = 'https://blink.example/ctv/dang-ky/anh-sao';
+const businessCollaborators = 'business-collaborator-blocking/CTV-01';
 const alternativeBusiness = info(['Quán', 'Hòa Bình'], ['Địa chỉ', 'Quận 10, TP. Hồ Chí Minh']);
 const business = info(['Quán', 'Ánh Sao'], ['Địa chỉ', 'Quận 3, TP. Hồ Chí Minh']);
 
@@ -40,8 +43,8 @@ export const collaboratorRegistration = flow(
       from: 'Mở ứng dụng từ liên kết',
       goal: 'Giữ quán qua đăng nhập và mở bước theo tư cách hiện tại.',
       data: ['Quán đã mở', 'Đích Flutter hoặc PWA'],
-      action: 'Mở Blink',
-      next: 'CTV-03',
+      action: 'Tiếp tục theo trạng thái tài khoản',
+      next: 'CTV-09 hoặc CTV-10 hoặc collaborator-source-business/SRC-07',
       layout: [
         business,
         menu(
@@ -131,6 +134,7 @@ export const collaboratorRegistration = flow(
         menu(
           { title: 'Hồ sơ công việc', goto: workProfile },
           { title: 'Quán nguồn của tôi', goto: sourceBusiness },
+          { title: 'Nhóm CTV', goto: 'collaborator-group-management/CGR-01' },
           { title: 'Danh bạ khách hàng', goto: 'collaborator-customer-contacts/CONT-01' },
           { title: 'Hoa hồng cá nhân', goto: commission },
           { title: 'Thông báo CTV', goto: 'notification-inbox/NOTIF-08' },
@@ -150,8 +154,9 @@ export const collaboratorRegistration = flow(
         'Chỉ người có quyền tại quán đang hoạt động thao tác. Tắt cần xác nhận. Đổi QR vô hiệu hóa mã đã in. Tạo lại không bật QR đã tắt.',
       ],
       layout: [
-        info(['Quán', 'Ánh Sao'], ['Trạng thái QR', 'Đang bật']),
-        choices(['Xem trang chia sẻ', 'CTV-01'], ['Tắt hoặc đổi QR', 'CTV-11']),
+        info(['Quán', 'Ánh Sao'], ['Trạng thái QR', 'Đang bật'], ['Link đăng ký mẫu', registrationQrLink]),
+        buttons({ label: 'Sao chép link mẫu', copyText: registrationQrLink }),
+        choices(['Xem trang chia sẻ', 'CTV-01'], ['Tắt hoặc đổi QR', 'CTV-11'], ['Về danh sách CTV tại cơ sở', businessCollaborators]),
       ],
     },
     {
@@ -285,7 +290,7 @@ export const collaboratorRegistration = flow(
       next: 'CTV-08',
       layout: [
         info(['Quán', 'Ánh Sao'], ['Trạng thái QR', 'Đã tắt']),
-        act('Kiểm tra liên kết cũ', 'CTV-08'),
+        choices(['Kiểm tra liên kết cũ', 'CTV-08'], ['Về danh sách CTV tại cơ sở', businessCollaborators]),
       ],
     },
   ],
@@ -310,7 +315,7 @@ export const collaboratorWorkProfile = flow(
       layout: [
         { type: 'profile', name: 'Minh An', subtitle: 'Cộng tác viên Blink' },
         info(['Giới thiệu', 'Hỗ trợ đặt phòng tại TP. Hồ Chí Minh']),
-        choices(['Chỉnh sửa', 'WORK-02'], ['Quán nguồn', sourceBusiness], ['Hoa hồng', commission]),
+        choices(['Chỉnh sửa', 'WORK-02'], ['Quán nguồn', sourceBusiness], ['Hoa hồng', commission], ['Nhóm CTV', 'collaborator-group-management/CGR-01']),
       ],
     },
     {

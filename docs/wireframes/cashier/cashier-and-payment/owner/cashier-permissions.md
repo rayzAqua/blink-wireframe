@@ -49,4 +49,4 @@ Chưa tạo màn hình lịch sử riêng. Hệ thống lưu người sửa, n�
 lý do để Blink Admin tra cứu trong Audit hiện có. Chủ/Quản lý không được mở
 Admin Audit qua màn hình cấu hình này.
 
-Thiết kế: [quản trị quyền Thu ngân](https://github.com/Nexlink-group/nexlink-blink-backend/blob/d6120b837a9bdc223558163381ff99cc6462dc7c/docs/initiatives/cashier-operations/cashier-permissions-design.md).
+Thiết kế: [quản trị quyền Thu ngân](https://github.com/Nexlink-group/nexlink-blink-backend/blob/b686db3134b1f7452e74bf17952cda0fc50e6efc/docs/initiatives/cashier-operations/cashier-permissions-design.md).

@@ -16,8 +16,8 @@ khoản đang hoạt động và số điện thoại đã xác minh.
 
 ## 2. Danh mục màn hình
 
-Trước khi nhập thông tin và tải ảnh, người dùng chọn loại cơ sở
-**Đặt phòng** hoặc **Đặt bàn**. Giữ lựa chọn trong toàn bộ luồng.
+Trước khi nhập thông tin và tải ảnh, người dùng chọn loại cơ sở **Đặt phòng**
+hoặc **Đặt bàn**. Giữ lựa chọn trong toàn bộ luồng.
 
 | Mã     | Nội dung/đầu vào                                                                   | Hành động và bước tiếp theo                   | Lỗi và kết quả                                                                                       |
 | ------ | ---------------------------------------------------------------------------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
@@ -27,8 +27,9 @@ Trước khi nhập thông tin và tải ảnh, người dùng chọn loại cơ
 | REG-04 | Cơ sở đã hoạt động, gói và nội dung chờ hậu kiểm                                   | **Vào quản lý cơ sở** → trang cơ sở           | Nếu thất bại không hiển thị kết quả thành công                                                       |
 | REG-05 | Các lỗi chính (tài khoản chưa đủ điều kiện, đã có hồ sơ, gói ngừng cung cấp...)    | **Quay lại** → REG-01                         | Mỗi lỗi nói rõ cách xử lý                                                                            |
 
-Không có màn xác nhận riêng: bấm **Tạo cơ sở** ở REG-03 là gửi đăng ký và đăng ký thành công luôn.
-Tất cả màn REG nằm trong Flutter/PWA sau đăng nhập; không có public web trong luồng này.
+Không có màn xác nhận riêng: bấm **Tạo cơ sở** ở REG-03 là gửi đăng ký và đăng
+ký thành công luôn. Tất cả màn REG nằm trong Flutter/PWA sau đăng nhập; không có
+public web trong luồng này.
 
 ## 3. Bản đồ luồng
 
@@ -57,7 +58,12 @@ Thông tin cơ sở và hình ảnh nằm trong **cùng một bước** (REG-02)
 
 ### Thông tin có thể bổ sung sau — BBN-120
 
-Chọn loại cơ sở (đặt phòng hoặc đặt bàn) và gói nhân sự là bắt buộc. Tên, địa chỉ và giờ đều có thể bỏ qua. Không nhập tên dùng mã cơ sở, không nhập giờ dùng 00:00. Có thể bỏ qua phòng hoặc bàn ban đầu. Nếu thêm, tên và bảng giá có thể để trống. Bàn không có bảng giá. Áp dụng [luồng bổ sung thông tin sau](business-progressive-registration.md) cho các thay đổi này.
+Chọn loại cơ sở (đặt phòng hoặc đặt bàn) và gói nhân sự là bắt buộc. Tên, địa
+chỉ và giờ đều có thể bỏ qua. Không nhập tên dùng mã cơ sở, không nhập giờ dùng
+00:00. Có thể bỏ qua phòng hoặc bàn ban đầu. Nếu thêm, tên và bảng giá có thể để
+trống. Bàn không có bảng giá. Áp dụng
+[luồng bổ sung thông tin sau](business-progressive-registration.md) cho các thay
+đổi này.
 
 ### Không bắt buộc
 
@@ -80,8 +86,9 @@ Mỗi vùng ảnh có ba trạng thái dễ hiểu:
 2. đang tải hoặc đang xử lý;
 3. sẵn sàng, có ảnh xem trước và nút thay/xóa.
 
-Không cho đi tiếp hoặc gửi đăng ký khi ảnh được chọn vẫn đang xử lý hoặc đã lỗi. Giao diện
-chỉ giữ mã ảnh do Media trả về; không hiển thị object key hay URL nội bộ.
+Không cho đi tiếp hoặc gửi đăng ký khi ảnh được chọn vẫn đang xử lý hoặc đã lỗi.
+Giao diện chỉ giữ mã ảnh do Media trả về; không hiển thị object key hay URL nội
+bộ.
 
 ## 6. Tầng và phòng ban đầu
 
@@ -90,9 +97,9 @@ Người dùng có thể bỏ qua toàn bộ bước này.
 - Nếu nhập số tầng, giao diện tạo danh sách tầng để người dùng đặt tên và gắn
   phòng vào tầng.
 - Nếu không tạo tầng, phòng được hiển thị thành một danh sách thẳng.
-- Tên và sức chứa có thể bỏ trống. Khi dùng tầng, mỗi phòng hoặc bàn phải
-  được gắn vào một tầng đã khai báo. Nếu bỏ tên, phòng dùng mã phòng, bàn
-  dùng tên mặc định theo thứ tự (Bàn 1, Bàn 2…).
+- Tên và sức chứa có thể bỏ trống. Khi dùng tầng, mỗi phòng hoặc bàn phải được
+  gắn vào một tầng đã khai báo. Nếu bỏ tên, phòng dùng mã phòng, bàn dùng tên
+  mặc định theo thứ tự (Bàn 1, Bàn 2…).
 - **Tối đa 5 ảnh thường mỗi phòng hoặc bàn** ở bước này. Đủ 5 ảnh thì khóa nút
   thêm ảnh và báo giới hạn; khi chọn nhiều ảnh thì chỉ nhận số lượng còn trống
   và báo **Mỗi phòng hoặc bàn tối đa 5 ảnh**. Muốn thêm ảnh khác thì xóa một
@@ -101,8 +108,8 @@ Người dùng có thể bỏ qua toàn bộ bước này.
 
 ## 7. Tạo cơ sở
 
-Đây là bước cuối: bấm **Tạo cơ sở** ở cuối REG-03 gửi toàn bộ đăng ký (gói, thông tin,
-hình ảnh, tầng và phòng). Không có màn xác nhận hay tóm tắt riêng.
+Đây là bước cuối: bấm **Tạo cơ sở** ở cuối REG-03 gửi toàn bộ đăng ký (gói,
+thông tin, hình ảnh, tầng và phòng). Không có màn xác nhận hay tóm tắt riêng.
 
 Khi gửi:
 

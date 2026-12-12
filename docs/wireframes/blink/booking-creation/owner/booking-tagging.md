@@ -5,15 +5,17 @@
 > - **Mốc Git trước cập nhật:** 02/12/2026 (`2325de29`)
 > - **Trạng thái BE:** Đã có mã BE cho luồng mô tả.
 
-Brief cho Designer theo [thiết kế đã duyệt](https://github.com/Nexlink-group/nexlink-blink-backend/blob/d6120b837a9bdc223558163381ff99cc6462dc7c/docs/initiatives/booking-tagging/design.md). Đợt này chỉ triển khai
-Backend; các màn hình dưới đây là bàn giao cho giai đoạn giao diện.
+Brief cho Designer theo
+[thiết kế đã duyệt](https://github.com/Nexlink-group/nexlink-blink-backend/blob/b686db3134b1f7452e74bf17952cda0fc50e6efc/docs/initiatives/booking-tagging/design.md). Đợt
+này chỉ triển khai Backend; các màn hình dưới đây là bàn giao cho giai đoạn giao
+diện.
 
 ## Quản lý nhãn — React PWA
 
 Owner và Manager mở phần Quản lý nhãn từ quản lý cơ sở. Vice chỉ thấy chức năng
-khi được cấp quyền. Danh sách hiển thị tên, icon, màu và thứ tự; mặc định là nhãn
-đang sử dụng, có lựa chọn xem nhãn đã ngừng dùng. Không hiển thị chức năng này
-cho Booking, TableHost và Lễ tân.
+khi được cấp quyền. Danh sách hiển thị tên, icon, màu và thứ tự; mặc định là
+nhãn đang sử dụng, có lựa chọn xem nhãn đã ngừng dùng. Không hiển thị chức năng
+này cho Booking, TableHost và Lễ tân.
 
 Chọn Tạo nhãn để mở form tên, chọn icon, chọn màu và thứ tự. Lưu thành công quay
 về danh sách. Tên trống, tên quá dài, màu không hợp lệ hoặc trùng tên phải báo
@@ -33,14 +35,14 @@ bộ chọn khi nhân sự đủ quyền. Nhãn là dấu hiệu nhận biết, 
 đơn đặt trước, hotline hoặc khách vãng lai.
 
 Booking chỉ sửa nhãn đơn do lần làm việc hiện tại của mình tạo. TableHost chỉ
-sửa nhãn khi khách đang dùng phòng và mình là người tạo đơn hoặc mở phòng.
-Lễ tân nhìn thấy nhãn nhưng không có thao tác sửa. Đơn đã kết thúc hoặc đã hủy
-chỉ hiển thị nhãn. Thu ngân không nằm trong giai đoạn này.
+sửa nhãn khi khách đang dùng phòng và mình là người tạo đơn hoặc mở phòng. Lễ
+tân nhìn thấy nhãn nhưng không có thao tác sửa. Đơn đã kết thúc hoặc đã hủy chỉ
+hiển thị nhãn. Thu ngân không nằm trong giai đoạn này.
 
-Lưu thành công cập nhật nhãn trên danh sách và chi tiết. Nếu nhãn vừa ngừng dùng,
-báo nhãn không còn sử dụng và tải lại bộ chọn; giữ nguyên nhãn đang gắn. Nếu đơn
-vừa thay đổi hoặc kết thúc, báo thay đổi và tải lại chi tiết; không tự ghi đè.
-Nếu mất quyền, báo không có quyền và cập nhật lại thao tác hiển thị.
+Lưu thành công cập nhật nhãn trên danh sách và chi tiết. Nếu nhãn vừa ngừng
+dùng, báo nhãn không còn sử dụng và tải lại bộ chọn; giữ nguyên nhãn đang gắn.
+Nếu đơn vừa thay đổi hoặc kết thúc, báo thay đổi và tải lại chi tiết; không tự
+ghi đè. Nếu mất quyền, báo không có quyền và cập nhật lại thao tác hiển thị.
 
 Danh sách hỗ trợ lọc theo một nhãn hoặc chỉ xem đơn chưa có nhãn; không chọn
 cùng lúc cả hai điều kiện. Lịch sử đơn thể hiện thao tác gắn/gỡ theo trải nghiệm

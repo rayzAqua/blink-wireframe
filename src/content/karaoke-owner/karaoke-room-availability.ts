@@ -22,9 +22,10 @@ const screens: Screen[] = [
       'Người không có quyền chỉ xem trạng thái, không thấy nút điều chỉnh',
     ],
     layout: [
-      bar('Phòng', true, ['search']),
+      bar('Phòng', true, [{ icon: 'search', label: 'Tìm phòng', focusField: 'Tìm phòng' }]),
+      { type: 'field', kind: 'input', label: 'Tìm phòng' },
       {
-        type: 'cardList',
+        type: 'cardList', filterField: 'Tìm phòng',
         items: [
           {
             icon: 'door-open',
@@ -40,7 +41,7 @@ const screens: Screen[] = [
             subtitle: 'Tầng 1',
             badge: 'Đang hát',
             tone: 'info',
-            goto: 'AVL-02',
+            goto: 'AVL-08',
           },
           {
             icon: 'door-closed',
@@ -48,7 +49,7 @@ const screens: Screen[] = [
             subtitle: 'Tầng 1 · Ngừng nhận đặt mới',
             badge: 'Đã đặt',
             tone: 'warning',
-            goto: 'AVL-02',
+            goto: 'AVL-11',
           },
           {
             icon: 'layers',
@@ -56,8 +57,15 @@ const screens: Screen[] = [
             subtitle: 'Tầng 2 đang đóng',
             badge: 'Trống',
             tone: 'neutral',
-            goto: 'AVL-02',
+            goto: 'AVL-13',
           },
+        ],
+      },
+      {
+        type: 'listGroup',
+        label: 'Trạng thái trong bản xem trước',
+        rows: [
+          { title: 'Chọn phòng đang ngừng nhận đặt', goto: 'AVL-06' },
         ],
       },
     ],
@@ -74,7 +82,7 @@ const screens: Screen[] = [
       'Công tắc Nhận đặt mới (chỉ người có quyền)',
     ],
     primaryAction: 'Tắt Nhận đặt mới → AVL-03',
-    secondaryActions: ['Mở nhận đặt → AVL-05'],
+    secondaryActions: ['Lỗi cập nhật nhận đặt → AVL-07'],
     nextScreen: 'AVL-03',
     layout: [
       bar('Phòng 101'),
@@ -92,10 +100,14 @@ const screens: Screen[] = [
         checked: true,
         helper: 'Tắt để phòng không nhận đơn mới.',
       },
-      buttons(
-        { label: 'Ngừng nhận đặt', variant: 'danger', goto: 'AVL-03' },
-        { label: 'Mở nhận đặt', variant: 'secondary', goto: 'AVL-05' },
-      ),
+      buttons({ label: 'Ngừng nhận đặt', variant: 'danger', goto: 'AVL-03' }),
+      {
+        type: 'listGroup',
+        label: 'Trạng thái trong bản xem trước',
+        rows: [
+          { title: 'Lỗi cập nhật nhận đặt', goto: 'AVL-07' },
+        ],
+      },
     ],
   },
   {
@@ -167,12 +179,12 @@ const screens: Screen[] = [
     ...inApp(actor),
     id: 'AVL-05',
     title: 'Xác nhận nhận đặt trở lại',
-    entryPoint: 'AVL-02 → Mở nhận đặt',
+    entryPoint: 'AVL-13 → Mở nhận đặt',
     objective:
       'Cho phòng nhận đơn trở lại theo lịch và điều kiện hiện tại. Nếu tầng đóng, báo rõ phòng chưa nhận được đơn mới.',
     visibleData: ['Xác nhận mở nhận đặt', 'Ghi chú tầng đang đóng'],
     primaryAction: 'Mở nhận đặt → AVL-01',
-    secondaryActions: ['Quay lại → AVL-02'],
+    secondaryActions: ['Quay lại → AVL-13'],
     nextScreen: 'AVL-01',
     errorsOrOutcomes: ['Không tự mở tầng hoặc cơ sở'],
     layout: [
@@ -184,12 +196,12 @@ const screens: Screen[] = [
           {
             type: 'alert',
             variant: 'warning',
-            text: 'Phòng đã bật nhận đặt, nhưng tầng đang đóng nên chưa nhận được đơn mới.',
+            text: 'Sau khi bật nhận đặt, phòng vẫn chưa nhận đơn mới khi tầng còn đóng.',
           },
         ],
         buttons: [
           { label: 'Mở nhận đặt', goto: 'AVL-01' },
-          { label: 'Quay lại', variant: 'secondary', goto: 'AVL-02' },
+          { label: 'Quay lại', variant: 'secondary', goto: 'AVL-13' },
         ],
       },
     ],
@@ -264,6 +276,142 @@ const screens: Screen[] = [
         variant: 'danger',
         title: 'Bạn không có quyền truy cập.',
       },
+    ],
+  },
+  {
+    ...inApp(actor),
+    id: 'AVL-08',
+    title: 'Phòng 102 — Đang hát',
+    entryPoint: 'Danh sách phòng → Phòng 102',
+    objective: 'Xem trạng thái nhận đặt của phòng đang sử dụng.',
+    visibleData: ['Phòng 102', 'Tầng 1', 'Đang hát', 'Đang nhận đặt mới'],
+    primaryAction: 'Ngừng nhận đặt → AVL-09',
+    nextScreen: 'AVL-09',
+    layout: [
+      bar('Phòng 102'),
+      { type: 'keyValue', rows: [
+        { label: 'Trạng thái', value: 'Đang hát' },
+        { label: 'Tầng', value: 'Tầng 1' },
+        { label: 'Nhận đặt mới', value: 'Đang bật' },
+      ] },
+      buttons(
+        { label: 'Ngừng nhận đặt', variant: 'danger', goto: 'AVL-09' },
+        { label: 'Về danh sách', variant: 'secondary', goto: 'AVL-01' },
+      ),
+    ],
+  },
+  {
+    ...inApp(actor),
+    id: 'AVL-09',
+    title: 'Xác nhận ngừng nhận đặt phòng 102',
+    entryPoint: 'Phòng 102 → Ngừng nhận đặt',
+    objective: 'Ngừng nhận đơn mới nhưng giữ nguyên lượt đang sử dụng.',
+    visibleData: ['Phòng 102', 'Lượt đang sử dụng và đơn đã đặt được giữ'],
+    primaryAction: 'Ngừng nhận đặt → AVL-10',
+    nextScreen: 'AVL-10',
+    layout: [
+      bar('Phòng 102'),
+      {
+        type: 'modal',
+        title: 'Ngừng nhận đặt phòng 102?',
+        blocks: [{ type: 'text', text: 'Khách đang sử dụng và các đơn đã đặt được giữ nguyên.' }],
+        buttons: [
+          { label: 'Ngừng nhận đặt', variant: 'danger', goto: 'AVL-10' },
+          { label: 'Quay lại', variant: 'secondary', goto: 'AVL-08' },
+        ],
+      },
+    ],
+  },
+  {
+    ...inApp(actor),
+    id: 'AVL-10',
+    title: 'Phòng 102 đã ngừng nhận đặt mới',
+    entryPoint: 'Xác nhận ngừng nhận đặt phòng 102',
+    objective: 'Hiển thị trạng thái sau khi cập nhật mà vẫn giữ lượt đang sử dụng.',
+    visibleData: ['Đang hát', 'Ngừng nhận đặt mới'],
+    primaryAction: 'Về danh sách → AVL-01',
+    nextScreen: 'AVL-01',
+    layout: [
+      bar('Phòng 102'),
+      { type: 'alert', variant: 'success', text: 'Phòng 102 đã ngừng nhận đặt mới. Khách vẫn đang sử dụng phòng.' },
+      buttons({ label: 'Về danh sách', goto: 'AVL-01' }),
+    ],
+  },
+  {
+    ...inApp(actor),
+    id: 'AVL-11',
+    title: 'Phòng 103 — Ngừng nhận đặt mới',
+    entryPoint: 'Danh sách phòng → Phòng 103',
+    objective: 'Xem đơn đã đặt và cấu hình nhận đặt của đúng phòng.',
+    visibleData: ['Phòng 103', 'Tầng 1', 'Đã đặt', 'Ngừng nhận đặt mới'],
+    primaryAction: 'Mở nhận đặt → AVL-12',
+    nextScreen: 'AVL-12',
+    layout: [
+      bar('Phòng 103'),
+      { type: 'keyValue', rows: [
+        { label: 'Trạng thái', value: 'Đã đặt' },
+        { label: 'Tầng', value: 'Tầng 1' },
+        { label: 'Nhận đặt mới', value: 'Đang tắt' },
+      ] },
+      buttons(
+        { label: 'Mở nhận đặt', goto: 'AVL-12' },
+        { label: 'Về danh sách', variant: 'secondary', goto: 'AVL-01' },
+      ),
+    ],
+  },
+  {
+    ...inApp(actor),
+    id: 'AVL-12',
+    title: 'Xác nhận mở nhận đặt phòng 103',
+    entryPoint: 'Phòng 103 → Mở nhận đặt',
+    objective: 'Cho phòng nhận đặt lại theo lịch và giữ nguyên đơn đã có.',
+    visibleData: ['Phòng 103', 'Các đơn đã đặt được giữ'],
+    primaryAction: 'Mở nhận đặt → AVL-14',
+    nextScreen: 'AVL-14',
+    layout: [
+      bar('Phòng 103'),
+      {
+        type: 'modal',
+        title: 'Mở nhận đặt phòng 103?',
+        blocks: [{ type: 'text', text: 'Phòng nhận đặt lại theo các khung giờ trống hiện có.' }],
+        buttons: [
+          { label: 'Mở nhận đặt', goto: 'AVL-14' },
+          { label: 'Quay lại', variant: 'secondary', goto: 'AVL-11' },
+        ],
+      },
+    ],
+  },
+  {
+    ...inApp(actor),
+    id: 'AVL-13',
+    title: 'Phòng 201 — Tầng đang đóng',
+    entryPoint: 'Danh sách phòng → Phòng 201',
+    objective: 'Giải thích ảnh hưởng của trạng thái tầng trước khi bật nhận đặt của phòng.',
+    visibleData: ['Phòng 201', 'Tầng 2 đang đóng', 'Trống'],
+    primaryAction: 'Mở nhận đặt → AVL-05',
+    nextScreen: 'AVL-05',
+    layout: [
+      bar('Phòng 201'),
+      { type: 'alert', variant: 'warning', text: 'Tầng 2 đang đóng. Phòng 201 chưa nhận đơn mới.' },
+      buttons(
+        { label: 'Mở nhận đặt', goto: 'AVL-05' },
+        { label: 'Về danh sách', variant: 'secondary', goto: 'AVL-01' },
+      ),
+    ],
+  },
+  {
+    ...inApp(actor),
+    id: 'AVL-14',
+    title: 'Phòng 103 đã mở nhận đặt',
+    entryPoint: 'Xác nhận mở nhận đặt phòng 103',
+    objective: 'Cho biết phòng nhận đặt trở lại theo các khung giờ trống.',
+    visibleData: ['Đang nhận đặt mới', 'Đơn đã đặt được giữ'],
+    primaryAction: 'Về danh sách → AVL-01',
+    nextScreen: 'AVL-01',
+    layout: [
+      bar('Phòng 103'),
+      { type: 'alert', variant: 'success', text: 'Phòng 103 đã mở nhận đặt. Các đơn đã đặt vẫn được giữ.' },
+      buttons({ label: 'Về danh sách', goto: 'AVL-01' }),
     ],
   },
 ];

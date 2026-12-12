@@ -46,6 +46,15 @@ export const ENVIRONMENTS: Record<EnvironmentId, EnvironmentConfig> = {
     accessLabel: 'Link công khai — mở được khi chưa đăng nhập',
     simulatedUrl: (flow, screen) => `blink.nexlink.vn/public/${flow.id}/${screen.id.toLowerCase()}`,
   },
+  WEB_AUTHENTICATED: {
+    id: 'WEB_AUTHENTICATED',
+    label: '🌐 WEB ĐÃ ĐĂNG NHẬP',
+    badgeVariant: 'env-react',
+    deviceKind: 'browser',
+    access: 'app',
+    accessLabel: 'Trang web — cần đăng nhập',
+    simulatedUrl: appUrl,
+  },
   TRANSITION: {
     id: 'TRANSITION',
     label: '↗️ CHUYỂN TIẾP',

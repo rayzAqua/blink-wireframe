@@ -1,4 +1,5 @@
 import { ownerBackendFlows } from './karaoke-owner/backend-owner-flows.ts';
+import { businessGroupPartnership } from './account-collaborator/collaborator-groups.ts';
 import { accountCollaboratorFlows } from './account-collaborator/index.ts';
 import { operationFlows } from './operations/index.ts';
 import { adminFlows } from './blink-admin/index.ts';
@@ -36,6 +37,7 @@ export const CATALOG: Flow[] = [
   karaokeStaffPermissions,
   karaokeManagerAppointments,
   ...ownerBackendFlows.filter(flow => flow.section === 'staff'),
+  businessGroupPartnership,
   karaokeBranchCreation,
   subscriptionsOwnerManagement,
   cashierTerminalAuthentication,

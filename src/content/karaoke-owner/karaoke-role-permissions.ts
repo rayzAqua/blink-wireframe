@@ -127,6 +127,14 @@ const screens: Screen[] = [
           goto: 'ROL-07',
         },
       ),
+      {
+        type: 'listGroup',
+        label: 'Trạng thái trong bản xem trước',
+        rows: [
+          { title: 'Không thể chỉnh vai trò', goto: 'ROL-08' },
+        ],
+      },
+      buttons({ label: 'Về danh sách vai trò', variant: 'secondary', goto: 'ROL-01' }),
     ],
   },
   {
@@ -235,6 +243,13 @@ const screens: Screen[] = [
         { label: 'Lưu thay đổi', goto: 'ROL-05' },
         { label: 'Quay lại chỉnh', variant: 'secondary', goto: 'ROL-03' },
       ),
+      {
+        type: 'listGroup',
+        label: 'Trạng thái trong bản xem trước',
+        rows: [
+          { title: 'Dữ liệu vai trò đã thay đổi', goto: 'ROL-06' },
+        ],
+      },
     ],
   },
   {
@@ -326,6 +341,11 @@ const screens: Screen[] = [
         { label: 'Đặt lại', variant: 'danger', goto: 'ROL-05' },
         { label: 'Huỷ', variant: 'secondary', goto: 'ROL-02' },
       ),
+      {
+        type: 'listGroup',
+        label: 'Trạng thái trong bản xem trước',
+        rows: [{ title: 'Dữ liệu vai trò đã thay đổi', goto: 'ROL-06' }],
+      },
     ],
   },
   {

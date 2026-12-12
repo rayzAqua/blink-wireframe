@@ -175,7 +175,10 @@ function blockRefs(block: Block): { gotos: string[]; icons: string[] } {
   const icon = (value?: string) => value && icons.push(value);
   switch (block.type) {
     case 'appBar':
-      block.actions?.forEach(icon);
+      block.actions?.forEach(action => {
+        icon(action.icon);
+        if ('goto' in action) goto(action.goto);
+      });
       break;
     case 'hero':
       goto(block.goto);
@@ -192,12 +195,12 @@ function blockRefs(block: Block): { gotos: string[]; icons: string[] } {
       break;
     case 'roomCard':
       goto(block.goto);
-      block.schedule.forEach(row => goto(row.goto));
+      block.schedule.forEach(row => { if (!row.disabled) goto(row.goto); });
       break;
     case 'listGroup':
       block.rows.forEach((row) => {
         icon(row.icon);
-        goto(row.goto);
+        if (!row.disabled) goto(row.goto);
       });
       break;
     case 'cardList':
@@ -221,6 +224,44 @@ function blockRefs(block: Block): { gotos: string[]; icons: string[] } {
   return { gotos, icons };
 }
 
+export function validateNavigationCoverage(flows: Flow[]): ContentError[] {
+  const routes = new Map<string, string[]>();
+  const entries: string[] = [];
+
+  for (const flow of flows) {
+    if (flow.screens[0]) entries.push(`${flow.id}/${flow.screens[0].id}`);
+    for (const screen of flow.screens) {
+      const targets = new Set<string>();
+      // A sidebar shortcut or Specs description does not count as an interactive route.
+      walkBlocks(screen.layout ?? [], block => {
+        for (const target of blockRefs(block).gotos) targets.add(target);
+      });
+      if (screen.previewTimeout) targets.add(screen.previewTimeout.goto);
+      routes.set(`${flow.id}/${screen.id}`, [...targets].map(target =>
+        target.includes('/') ? target : `${flow.id}/${target}`,
+      ));
+    }
+  }
+
+  const visited = new Set(entries);
+  for (const entry of entries) {
+    for (const target of routes.get(entry) ?? []) {
+      if (visited.has(target)) continue;
+      visited.add(target);
+      entries.push(target);
+    }
+  }
+
+  return flows.flatMap(flow => flow.screens
+    .filter(screen => !visited.has(`${flow.id}/${screen.id}`))
+    .map(screen => ({
+      flowId: flow.id,
+      screenId: screen.id,
+      message: 'no interactive route from a flow entry',
+    })),
+  );
+}
+
 function checkLayout(
   flow: Flow,
   screen: Screen,
@@ -237,8 +278,43 @@ function checkLayout(
       add(flow.id, `unknown block type "${block.type}"`, screen.id);
       return;
     }
+    if (block.type === 'appBar') {
+      for (const action of block.actions ?? []) {
+        if (screen.environment === 'WEB_PUBLIC') {
+          add(flow.id, `public page has hidden header action "${action.label}"`, screen.id);
+        }
+        if ('focusField' in action) {
+          const field = fields.get(action.focusField);
+          if (!field || field.kind !== 'input' || field.disabled) {
+            add(flow.id, `header action "${action.label}" has no available input "${action.focusField}"`, screen.id);
+          }
+        }
+      }
+    }
+    if (block.type === 'cardList' && block.filterField && !fields.has(block.filterField)) {
+      add(flow.id, `card list has no filter input "${block.filterField}"`, screen.id);
+    }
+    if ((block.type === 'alert' || block.type === 'empty') && Boolean(block.actionLabel) !== Boolean(block.goto)) {
+      add(flow.id, 'alert or empty state action needs both a label and a destination', screen.id);
+    }
+    if (block.type === 'tabs') {
+      for (const [index, label] of block.items.entries()) {
+        if (index !== block.active && !block.targets?.[index]) {
+          add(flow.id, `tab "${label}" has no destination`, screen.id);
+        }
+      }
+    }
+    const rows = block.type === 'listGroup' ? block.rows : block.type === 'roomCard' ? block.schedule : [];
+    for (const row of rows) {
+      if (row.chevron && !row.goto && !row.disabled) {
+        add(flow.id, `row "${row.title}" shows a chevron without a destination`, screen.id);
+      }
+    }
     const buttons = block.type === 'actions' || block.type === 'modal' ? block.buttons : undefined;
     for (const button of buttons ?? []) {
+      if (!button.goto && !button.feedback && !button.copyText) {
+        add(flow.id, `button "${button.label}" has no interaction`, screen.id);
+      }
       const zero = button.requiresReasonForZero;
       const conditional = button.requiresFilledWhen;
       const labels = [

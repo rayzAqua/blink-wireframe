@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import type { Block, Flow, Screen } from '../../../domain/types';
 import { useSelection } from '../../workspace';
 import { BlockView } from './BlockView';
@@ -59,8 +59,13 @@ export const BlocksRenderer: React.FC<BlocksRendererProps> = ({
     const initial = initialControls(blocks);
     return { ...initial, fields: { ...initial.fields, ...previewFields } };
   });
+  const frame = useRef<HTMLDivElement>(null);
   const ctx = {
     screen, flowId: flow.id, go, canGoBack, goBack, ...controls,
+    focusField: (label: string) => {
+      const inputs = frame.current?.querySelectorAll<HTMLInputElement>('input[data-preview-field]');
+      Array.from(inputs ?? []).find(input => input.dataset.previewField === label)?.focus();
+    },
     setCheck: (label: string, checked: boolean) =>
       setControls(previous => ({ ...previous, checks: { ...previous.checks, [label]: checked } })),
     setField: (label: string, value: string) =>
@@ -68,7 +73,7 @@ export const BlocksRenderer: React.FC<BlocksRendererProps> = ({
   };
 
   return (
-    <div className="blocks">
+    <div className="blocks" ref={frame}>
       <div className="blocks__scroll">
         {blocks
           .filter((b) => !isOverlay(b))

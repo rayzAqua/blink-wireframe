@@ -53,7 +53,7 @@ export const foodFlows: Flow[] = [{
       place, data(['Món', 'Khoai tây chiên'], ['Lý do', 'Tạm hết nguyên liệu']), actions(['Bán lại', 'DSH-03'], ['Về thực đơn', 'DSH-01'])),
     screen({ id: 'DSH-08', title: 'Thực đơn chỉ xem', actor: 'Phó quản lý', entryPoint: 'Tài khoản có quyền đọc thực đơn', visibleData: ['Món, giá và tình trạng bán'], primaryAction: 'Tra cứu món' },
       place, field('Tìm tên món'), data(['Khoai tây chiên', '65.000 đ · Đang bán'], ['Nước suối', '20.000 đ · Đang bán'])),
-    screen({ id: 'DSH-09', title: 'Thực đơn sau khi xóa món', actor: 'Chủ cơ sở hoặc Quản lý', entryPoint: 'Xóa món thành công', visibleData: ['Danh sách cập nhật và kết quả xóa'], primaryAction: 'Về thực đơn', nextScreen: 'DSH-01' },
+    screen({ id: 'DSH-09', title: 'Thực đơn sau khi xóa món', actor: 'Chủ cơ sở hoặc Quản lý', entryPoint: 'Xóa món thành công', visibleData: ['Danh sách cập nhật và kết quả xóa'], primaryAction: 'Xem thực đơn hiện tại', nextScreen: 'DSH-12' },
       place, rows(['Nước suối', '20.000 đ · Đang bán']), { type: 'toast', text: 'Đã xóa Khoai tây chiên' }, actions(['Xem thực đơn hiện tại', 'DSH-12'])),
     screen({ id: 'DSH-10', title: 'Đã thêm món vào thực đơn', actor: 'Chủ cơ sở hoặc Quản lý', entryPoint: 'Thêm món thành công', visibleData: ['Thông tin đã lưu và tình trạng đang bán'], primaryAction: 'Xem món vừa thêm' },
       place, savedDish('Chả giò', '80.000', 'Suất 6 cuốn'), { type: 'toast', text: 'Đã thêm món' }),

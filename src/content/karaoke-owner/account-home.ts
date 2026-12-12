@@ -82,12 +82,13 @@ const menu: Block[] = [
       { icon: 'user', title: 'Cập nhật thông tin tài khoản', goto: 'ACC-12' },
       { icon: 'lock', title: 'Phương thức đăng nhập', goto: 'ACC-27' },
       { title: 'Thiết bị đăng nhập', goto: 'sign-in-sessions/SESS-01' },
+      { icon: 'lock', title: 'Bảo mật', goto: 'account-deletion/DEL-SECURITY' },
       { icon: 'log-out', title: 'Đăng xuất', tone: 'danger', goto: 'ACC-04' },
     ],
   },
 ];
 
-const appBar: Block = { type: 'appBar', title: 'Tài khoản', actions: ['bell'] };
+const appBar: Block = { type: 'appBar', title: 'Tài khoản', actions: [{ icon: 'bell', label: 'Thông báo', goto: 'notification-inbox/NOTIF-01' }] };
 
 /** The Owner's own account: avatar and full name; tapping opens the account update screen. */
 const profile: Block = {
@@ -123,7 +124,22 @@ const screens: Screen[] = [
       'Đăng xuất → ACC-04',
     ],
     nextScreen: 'ACC-10',
-    layout: [appBar, profile, hero(), ...menu],
+    layout: [
+      appBar,
+      profile,
+      hero(),
+      ...menu,
+      {
+        type: 'listGroup',
+        label: 'Trạng thái trong bản xem trước',
+        rows: [
+          { title: 'Đang tải thông tin cơ sở', goto: 'ACC-05' },
+          { title: 'Không tải được thông tin cơ sở', goto: 'ACC-06' },
+          { title: 'Blink yêu cầu bổ sung hồ sơ', goto: 'ACC-07' },
+          { title: 'Trạng thái hậu kiểm', goto: 'ACC-13' },
+        ],
+      },
+    ],
   },
   {
     ...common,
@@ -206,6 +222,7 @@ const screens: Screen[] = [
     ],
     primaryAction: 'Thông báo tự tắt → ACC-01',
     nextScreen: 'ACC-01',
+    previewTimeout: { afterMs: 2200, goto: 'ACC-01' },
     layout: [
       appBar,
       profile,
@@ -265,6 +282,7 @@ const screens: Screen[] = [
     ],
     primaryAction: 'Tải xong → ACC-01',
     nextScreen: 'ACC-01',
+    previewTimeout: { afterMs: 1500, goto: 'ACC-01' },
     layout: [appBar, profile, { type: 'skeleton', lines: 3 }, menu[2], menu[3]],
   },
   {
@@ -539,7 +557,7 @@ const screens: Screen[] = [
             icon: 'clock',
             title: 'Giờ mở cửa',
             description: 'Một mốc giờ dùng chung cả tuần',
-            goto: 'ACC-10',
+            goto: 'business-settings/BIZ-03',
           },
           {
             icon: 'calendar',
@@ -560,9 +578,10 @@ const screens: Screen[] = [
             description: 'Tỷ lệ hoa hồng phòng và món, tối đa 50%',
             goto: 'ACC-15',
           },
-          { icon: 'landmark', title: 'Tài khoản ngân hàng', goto: 'ACC-10' },
+          { icon: 'landmark', title: 'Tài khoản ngân hàng', goto: 'business-settings/BIZ-05' },
         ],
       },
+      { type: 'actions', buttons: [{ label: 'Về Tài khoản', variant: 'secondary', goto: 'ACC-01' }] },
     ],
   },
   {
@@ -630,7 +649,7 @@ const screens: Screen[] = [
             icon: 'badge-check',
             title: 'Xác minh danh tính CCCD',
             description: 'Đã xác minh',
-            chevron: true,
+            goto: 'identity-profile-verification/IDEN-06',
           },
         ],
       },
@@ -694,6 +713,7 @@ const screens: Screen[] = [
         variant: 'info',
         title: 'Đã gửi — đang chờ Blink kiểm tra',
       },
+      { type: 'actions', buttons: [{ label: 'Về Tài khoản', variant: 'secondary', goto: 'ACC-01' }] },
     ],
   },
   {
@@ -831,6 +851,7 @@ const screens: Screen[] = [
           },
         ],
       },
+      { type: 'actions', buttons: [{ label: 'Về Thiết lập quán', variant: 'secondary', goto: 'ACC-11' }] },
     ],
   },
   {
@@ -929,12 +950,14 @@ const screens: Screen[] = [
             title: 'Google',
             description: 'Chưa liên kết',
             badge: 'Liên kết',
+            goto: 'ACC-29',
           },
           {
             icon: 'smartphone',
             title: 'Apple',
             description: 'Đã liên kết',
             badge: 'Huỷ liên kết',
+            goto: 'ACC-30',
           },
         ],
       },
@@ -945,9 +968,11 @@ const screens: Screen[] = [
             icon: 'log-out',
             title: 'Đăng xuất các thiết bị khác',
             tone: 'danger',
+            goto: 'sign-in-sessions/SESS-07',
           },
         ],
       },
+      { type: 'actions', buttons: [{ label: 'Về Tài khoản', variant: 'secondary', goto: 'ACC-01' }] },
     ],
   },
   {
@@ -997,6 +1022,64 @@ const screens: Screen[] = [
       },
     ],
   },
+  {
+    ...common,
+    id: 'ACC-29',
+    title: 'Liên kết Google',
+    entryPoint: 'Phương thức đăng nhập → Google',
+    objective: 'Cho biết bước tiếp theo trước khi chuyển sang xác thực Google.',
+    visibleData: ['Google chưa liên kết', 'Cách quay lại phương thức đăng nhập'],
+    primaryAction: 'Trở về → ACC-27',
+    nextScreen: 'ACC-27',
+    layout: [
+      { type: 'appBar', title: 'Liên kết Google', back: true },
+      { type: 'text', text: 'Tiếp tục xác thực với Google để liên kết với tài khoản Blink.' },
+      { type: 'actions', buttons: [
+        { label: 'Mô phỏng xác thực Google thành công', goto: 'ACC-31' },
+        { label: 'Trở về', variant: 'secondary', goto: 'ACC-27' },
+      ] },
+    ],
+  },
+  {
+    ...common,
+    id: 'ACC-30',
+    title: 'Huỷ liên kết Apple',
+    entryPoint: 'Phương thức đăng nhập → Apple',
+    objective: 'Xác nhận trước khi bỏ Apple khỏi các phương thức đăng nhập.',
+    visibleData: ['Apple đã liên kết', 'Apple không còn dùng để đăng nhập sau khi huỷ liên kết'],
+    primaryAction: 'Huỷ liên kết → ACC-32',
+    nextScreen: 'ACC-32',
+    layout: [
+      { type: 'appBar', title: 'Huỷ liên kết Apple', back: true },
+      {
+        type: 'modal',
+        title: 'Huỷ liên kết Apple?',
+        blocks: [{ type: 'text', text: 'Bạn sẽ không thể đăng nhập bằng Apple sau khi huỷ liên kết.' }],
+        buttons: [
+          { label: 'Huỷ liên kết', variant: 'danger', goto: 'ACC-32' },
+          { label: 'Giữ liên kết', variant: 'secondary', goto: 'ACC-27' },
+        ],
+      },
+    ],
+  },
+  ...([
+    ['ACC-31', 'Đã liên kết Google', 'Xác thực Google thành công'],
+    ['ACC-32', 'Đã huỷ liên kết Apple', 'Xác nhận huỷ liên kết Apple'],
+  ] as const).map(([id, title, entryPoint]): Screen => ({
+    ...common,
+    id,
+    title,
+    entryPoint,
+    objective: 'Hiển thị kết quả thay đổi phương thức đăng nhập.',
+    visibleData: [title],
+    primaryAction: 'Về phương thức đăng nhập → ACC-27',
+    nextScreen: 'ACC-27',
+    layout: [
+      { type: 'appBar', title: 'Phương thức đăng nhập', back: true },
+      { type: 'alert', variant: 'success', title },
+      { type: 'actions', buttons: [{ label: 'Về phương thức đăng nhập', goto: 'ACC-27' }] },
+    ],
+  })),
 ];
 
 export const accountHome: Flow = {

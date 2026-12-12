@@ -3,6 +3,7 @@ import { bar, buttons, inApp } from '../helpers.ts';
 import { planCards } from './plan-catalog.ts';
 
 const actor = 'Owner Karaoke';
+const source = 'docs/wireframes/blink/businesses-and-branches/owner/subscriptions-owner-management.md';
 const admin = { environment: 'ADMIN_UI' as const, actor: 'Blink Admin' };
 
 const planCard = (status: string): Block => ({
@@ -71,6 +72,13 @@ const screens: Screen[] = [
         { label: 'Huỷ gói', variant: 'danger', goto: 'SUB-06' },
         { label: 'Xem lịch sử', variant: 'ghost', goto: 'SUB-08' },
       ),
+      {
+        type: 'listGroup',
+        label: 'Trạng thái trong bản xem trước',
+        rows: [
+          { title: 'Ân hạn và hết hạn', goto: 'SUB-07' },
+        ],
+      },
     ],
   },
   {
@@ -120,6 +128,13 @@ const screens: Screen[] = [
         { label: 'Tiếp tục', goto: 'SUB-04' },
         { label: 'Quay lại', variant: 'secondary', goto: 'SUB-01' },
       ),
+      {
+        type: 'listGroup',
+        label: 'Trạng thái trong bản xem trước',
+        rows: [
+          { title: 'Đang dùng gói cao nhất', goto: 'SUB-09' },
+        ],
+      },
     ],
   },
   {
@@ -218,7 +233,7 @@ const screens: Screen[] = [
       'Đã được duyệt: ngày áp dụng, gói và chu kỳ thực tế, Admin đã xác nhận thu; không sửa lại',
     ],
     primaryAction: 'Sửa yêu cầu → SUB-04',
-    secondaryActions: ['Rút yêu cầu → SUB-01', 'Tạo yêu cầu mới → SUB-02'],
+    secondaryActions: ['Rút yêu cầu → SUB-01', 'Xem yêu cầu bị từ chối → SUB-10'],
     nextScreen: 'SUB-04',
     errorsOrOutcomes: [
       'Admin đã xử lý trong lúc sửa hoặc rút: báo "Dữ liệu đã thay đổi" và hiện kết quả mới nhất',
@@ -245,6 +260,11 @@ const screens: Screen[] = [
         { label: 'Sửa yêu cầu', goto: 'SUB-04' },
         { label: 'Rút yêu cầu', variant: 'danger', goto: 'SUB-01' },
       ),
+      {
+        type: 'listGroup',
+        label: 'Trạng thái trong bản xem trước',
+        rows: [{ title: 'Xem yêu cầu bị từ chối', goto: 'SUB-10' }],
+      },
     ],
   },
   {
@@ -360,6 +380,7 @@ const screens: Screen[] = [
           },
         ],
       },
+      buttons({ label: 'Về quản lý gói', variant: 'secondary', goto: 'SUB-01' }),
     ],
   },
   {
@@ -424,6 +445,9 @@ const screens: Screen[] = [
       buttons({ label: 'Xem lịch sử gói', goto: 'SUB-08' }),
     ],
   },
+];
+
+const adminScreens: Screen[] = [
   {
     ...admin,
     id: 'ADM-01',
@@ -512,9 +536,20 @@ export const subscriptionsOwnerManagement: Flow = {
   role: 'karaoke-owner',
   section: 'branch-plan',
   summary:
-    'Owner xem gói, gửi yêu cầu nâng cấp hoặc gia hạn, rút yêu cầu và đặt huỷ cuối kỳ; Blink Admin xử lý yêu cầu sau khi thu tiền bên ngoài. Không có thanh toán trong ứng dụng.',
-  actors: ['Owner Karaoke', 'Blink Admin'],
-  environments: ['FLUTTER_APP', 'ADMIN_UI'],
+    'Owner xem gói, gửi yêu cầu nâng cấp hoặc gia hạn, rút yêu cầu và đặt huỷ cuối kỳ.',
+  actors: [actor],
+  environments: ['FLUTTER_APP'],
   screens,
-  source: 'docs/wireframes/blink/businesses-and-branches/owner/subscriptions-owner-management.md',
+  source,
+};
+
+export const subscriptionRequestsAdmin: Flow = {
+  id: 'subscription-requests-admin',
+  title: 'Yêu cầu gói từ cơ sở',
+  role: 'blink-admin',
+  summary: 'Blink Admin xem, duyệt hoặc từ chối yêu cầu gói của cơ sở sau khi xác nhận khoản thu.',
+  actors: [admin.actor],
+  environments: ['ADMIN_UI'],
+  screens: adminScreens,
+  source,
 };

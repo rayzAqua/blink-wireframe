@@ -7,7 +7,7 @@
 >   dung.
 
 Bàn giao hành vi màn hình theo
-[nghiệp vụ realtime](https://github.com/Nexlink-group/nexlink-blink-backend/blob/d6120b837a9bdc223558163381ff99cc6462dc7c/docs/product/business-rules/notifications/README.md#cập-nhật-dữ-liệu-theo-thời-gian-thực-bbn-099).
+[nghiệp vụ realtime](https://github.com/Nexlink-group/nexlink-blink-backend/blob/b686db3134b1f7452e74bf17952cda0fc50e6efc/docs/product/business-rules/notifications/README.md#cập-nhật-dữ-liệu-theo-thời-gian-thực-bbn-099).
 Backend phát tín hiệu tải lại sau khi lưu thành công. Tín hiệu mang mã định
 danh an toàn. Màn hình tải lại qua API đọc để Backend áp dụng quyền hiện tại.
 Web và Flutter chưa nối các sự kiện mới.
@@ -33,5 +33,5 @@ quyền khi đăng ký và gửi cập nhật: `room:read` cho bảng phòng, `b
 cho danh sách/chi tiết đơn và món, `cashier:shift-report:read` cho báo cáo
 ca. Khi đổi quyền hoặc lượt trực mất hiệu lực, giao diện xử lý tín hiệu đổi
 quyền hoặc ngắt kết nối theo
-[hợp đồng Thu ngân](https://github.com/Nexlink-group/nexlink-blink-backend/blob/d6120b837a9bdc223558163381ff99cc6462dc7c/docs/api/client/reference/cashier.md#realtime-cho-terminal).
+[hợp đồng Thu ngân](https://github.com/Nexlink-group/nexlink-blink-backend/blob/b686db3134b1f7452e74bf17952cda0fc50e6efc/docs/api/client/reference/cashier.md#realtime-cho-terminal).
 Khi người trực tự thoát ca, chuyển màn hình theo kết quả thao tác.

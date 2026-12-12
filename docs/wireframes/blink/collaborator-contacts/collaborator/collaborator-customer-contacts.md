@@ -5,8 +5,10 @@
 > - **Mốc Git trước cập nhật:** 01/12/2026 (`28c6bcdd`)
 > - **Trạng thái BE:** Đã có mã BE cho luồng mô tả.
 
-Theo [thiết kế đã duyệt](https://github.com/Nexlink-group/nexlink-blink-backend/blob/d6120b837a9bdc223558163381ff99cc6462dc7c/docs/initiatives/collaborator-customer-contacts/design.md). Đây là tài liệu bàn giao thiết kế giao diện;
-task hiện tại chỉ triển khai Backend, chưa viết giao diện.
+Theo
+[thiết kế đã duyệt](https://github.com/Nexlink-group/nexlink-blink-backend/blob/b686db3134b1f7452e74bf17952cda0fc50e6efc/docs/initiatives/collaborator-customer-contacts/design.md).
+Đây là tài liệu bàn giao thiết kế giao diện; task hiện tại chỉ triển khai
+Backend, chưa viết giao diện.
 
 ## Phạm vi hiển thị
 
@@ -47,8 +49,8 @@ khách trên màn hình đặt phòng. Không yêu cầu chọn cơ sở trướ
 
 Hiển thị tên/số của liên hệ đang chọn, hỏi “Xoá liên hệ này khỏi danh bạ?” và
 chú thích “Thông tin trên các đơn đã tạo được giữ nguyên”. Nút “Huỷ” giữ liên
-hệ, nút “Xoá” thực hiện xoá và cập nhật danh sách. Nếu liên hệ không còn tồn tại,
-làm mới danh sách; lỗi kết nối cho thử lại, không báo xoá thành công giả.
+hệ, nút “Xoá” thực hiện xoá và cập nhật danh sách. Nếu liên hệ không còn tồn
+tại, làm mới danh sách; lỗi kết nối cho thử lại, không báo xoá thành công giả.
 
 ## 4. Dùng danh bạ khi đặt phòng
 

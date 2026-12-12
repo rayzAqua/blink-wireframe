@@ -1,5 +1,6 @@
 import type { Block, Flow, Screen } from '../../domain/types.ts';
 import { bar, buttons, inApp } from '../helpers.ts';
+import { recipientWebScreens } from './recipient-web.ts';
 
 const owner = 'Owner';
 const receiver = 'Người nhận lời mời';
@@ -148,6 +149,7 @@ const screens: Screen[] = [
         ],
       },
       buttons(
+        { label: 'Xem trang người nhận', variant: 'secondary', goto: 'PUB-01' },
         { label: 'Sao chép link', copyText: 'https://blink.nexlink.vn/invite#vi-du-quan-ly' },
         { label: 'Sao chép để chia sẻ lại', variant: 'secondary', copyText: 'https://blink.nexlink.vn/invite#vi-du-quan-ly', feedback: 'Đã sao chép link mẫu. Dán link vào kênh bạn muốn chia sẻ.' },
         { label: 'Thu hồi lời mời', variant: 'danger', goto: 'OWN-05' },
@@ -232,6 +234,13 @@ const screens: Screen[] = [
         { label: 'Tạm dừng', goto: 'OWN-08' },
         { label: 'Kết thúc vai trò', variant: 'danger', goto: 'OWN-08' },
       ),
+      {
+        type: 'listGroup',
+        label: 'Góc nhìn Quản lý chi nhánh',
+        rows: [
+          { title: 'Xem luồng chủ động nghỉ việc', goto: 'MGR-01' },
+        ],
+      },
     ],
   },
   {
@@ -274,6 +283,7 @@ const screens: Screen[] = [
           },
         ],
       },
+      buttons({ label: 'Về danh sách bổ nhiệm', variant: 'secondary', goto: 'OWN-01' }),
     ],
   },
   {
@@ -364,6 +374,13 @@ const screens: Screen[] = [
         { label: 'Mở ứng dụng Blink', goto: 'PUB-02' },
         { label: 'Tiếp tục trên web', variant: 'secondary', goto: 'PUB-02' },
       ),
+      {
+        type: 'listGroup',
+        label: 'Trạng thái trong bản xem trước',
+        rows: [
+          { title: 'Link mời không dùng được', goto: 'PUB-03' },
+        ],
+      },
     ],
   },
   {
@@ -390,7 +407,7 @@ const screens: Screen[] = [
       },
       buttons(
         { label: 'Mở ứng dụng Blink', goto: 'REC-01' },
-        { label: 'Tiếp tục bằng web', variant: 'secondary', goto: 'REC-01' },
+        { label: 'Tiếp tục bằng web', variant: 'secondary', goto: 'REC-01-WEB' },
       ),
     ],
   },
@@ -505,6 +522,16 @@ const screens: Screen[] = [
         { label: 'Xác nhận nhận vai trò', goto: 'REC-03' },
         { label: 'Từ chối lời mời', variant: 'secondary', goto: 'REC-07' },
       ),
+      {
+        type: 'listGroup',
+        label: 'Trạng thái trong bản xem trước',
+        rows: [
+          { title: 'Hoàn thiện hồ sơ khi mới nhận việc', goto: 'REC-04' },
+          { title: 'Lời mời bị chặn tạm thời', goto: 'REC-05' },
+          { title: 'Lỗi khi nhận lời mời', goto: 'REC-08' },
+          { title: 'Xem hộp lời mời', goto: 'INB-01' },
+        ],
+      },
     ],
   },
   {
@@ -813,7 +840,7 @@ export const karaokeManagerAppointments: Flow = {
   summary:
     'Owner mời, thu hồi và quản lý Manager của chi nhánh; người nhận mở link công khai, vào ứng dụng, xác nhận và hoàn thiện hồ sơ; Manager có thể chủ động nghỉ việc.',
   actors: ['Owner', 'Người nhận lời mời', 'Manager hiện tại'],
-  environments: ['FLUTTER_APP', 'WEB_PUBLIC', 'TRANSITION'],
-  screens,
+  environments: ['FLUTTER_APP', 'REACT_PWA', 'WEB_PUBLIC', 'TRANSITION'],
+  screens: [...screens, ...recipientWebScreens(screens, ['REC-01', 'REC-02', 'REC-03', 'REC-04', 'REC-05', 'REC-06', 'REC-07', 'REC-08', 'INB-01'])],
   source: 'docs/wireframes/blink/branch-management/owner/business-manager-appointments.md',
 };

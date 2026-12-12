@@ -1,7 +1,7 @@
 import type { IconName } from './icons.ts';
 
 export type EnvironmentId =
-  'FLUTTER_APP' | 'REACT_PWA' | 'WEB_PUBLIC' | 'TRANSITION' | 'ADMIN_UI';
+  'FLUTTER_APP' | 'REACT_PWA' | 'WEB_PUBLIC' | 'WEB_AUTHENTICATED' | 'TRANSITION' | 'ADMIN_UI';
 
 export type SectionId =
   | 'start'
@@ -38,6 +38,7 @@ export interface Screen {
   auditNote?: string;
   /** Drawn as a real wireframe when present; otherwise the generic mockup is used. */
   layout?: Block[];
+  previewUrl?: string;
   previewTimeout?: { afterMs: number; goto: string };
 }
 
@@ -84,8 +85,11 @@ export interface ButtonSpec {
  * One piece of a screen layout. `goto` is a screen id of the same flow, or `flow-id/screen-id`
  * for a screen of another flow.
  */
+export type AppBarAction = { icon: IconName; label: string } &
+  ({ goto: string } | { focusField: string });
+
 export type Block =
-  | { type: 'appBar'; title: string; back?: boolean; actions?: IconName[] }
+  | { type: 'appBar'; title: string; back?: boolean; actions?: AppBarAction[] }
   | {
       type: 'hero';
       title: string;
@@ -135,6 +139,7 @@ export type Block =
   | { type: 'progress'; label?: string; value: number }
   | {
       type: 'cardList';
+      filterField?: string;
       items: {
         title: string;
         subtitle?: string;

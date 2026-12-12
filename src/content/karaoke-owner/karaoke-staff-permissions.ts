@@ -105,6 +105,13 @@ const screens: Screen[] = [
           goto: 'PRM-07',
         },
       ),
+      {
+        type: 'listGroup',
+        label: 'Trạng thái trong bản xem trước',
+        rows: [
+          { title: 'Không thể chỉnh quyền', goto: 'PRM-08' },
+        ],
+      },
     ],
   },
   {
@@ -201,6 +208,13 @@ const screens: Screen[] = [
         { label: 'Thử lại', variant: 'ghost', goto: 'PRM-05', requiresFilled: ['Lý do (bắt buộc)'] },
         { label: 'Quay lại chỉnh', variant: 'secondary', goto: 'PRM-03', carryFields: ['Huỷ đơn đặt phòng', 'Lý do (bắt buộc)'] },
       ),
+      {
+        type: 'listGroup',
+        label: 'Trạng thái trong bản xem trước',
+        rows: [
+          { title: 'Dữ liệu quyền đã thay đổi', goto: 'PRM-06' },
+        ],
+      },
     ],
   },
   {
@@ -224,6 +238,13 @@ const screens: Screen[] = [
         text: 'Quyền mới có hiệu lực ngay.',
       },
       buttons({ label: 'Xong', goto: 'PRM-02' }),
+      {
+        type: 'listGroup',
+        label: 'Trạng thái trong bản xem trước',
+        rows: [
+          { title: 'Xem thông báo đổi quyền của nhân sự', goto: 'NTF-01' },
+        ],
+      },
     ],
   },
   {
@@ -280,6 +301,11 @@ const screens: Screen[] = [
         { label: 'Đặt lại', variant: 'danger', goto: 'PRM-05', requiresFilled: ['Lý do (bắt buộc)'] },
         { label: 'Huỷ', variant: 'secondary', goto: 'PRM-02' },
       ),
+      {
+        type: 'listGroup',
+        label: 'Trạng thái trong bản xem trước',
+        rows: [{ title: 'Dữ liệu quyền đã thay đổi', goto: 'PRM-06' }],
+      },
     ],
   },
   {

@@ -55,6 +55,7 @@
 }
 
 .blocks__hero-main {
+  position: relative;
   display: block;
   width: 100%;
   padding: 0;
@@ -65,12 +66,27 @@
   color: inherit;
 }
 
-.blocks__hero-main--tap {
+.blocks__hero-main-link {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
   cursor: pointer;
 }
 
-.blocks__hero-main--tap:hover {
+.blocks__hero-main-link:focus-visible {
+  outline: none;
+  box-shadow: inset var(--focus-ring);
+}
+
+.blocks__hero-main:has(.blocks__hero-main-link:hover) {
   background-color: var(--color-surface-hover);
+}
+
+.blocks__hero-main .blocks__plan-tag {
+  position: relative;
 }
 
 .blocks__hero-action {

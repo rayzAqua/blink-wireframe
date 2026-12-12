@@ -37,7 +37,7 @@ const screens: Screen[] = [
       'Đổi cơ sở: tải lại và bỏ kết quả trả chậm của cơ sở trước',
     ],
     layout: [
-      bar('Karaoke Blink Sài Gòn', false, ['bell']),
+      bar('Karaoke Blink Sài Gòn', false, [{ icon: 'bell', label: 'Thông báo', goto: 'notification-inbox/NOTIF-01' }]),
       {
         type: 'text',
         text: 'Cập nhật lúc 14:05 · Ngày vận hành 04/11/2026 11:00 – 05/11/2026 11:00',
@@ -54,6 +54,13 @@ const screens: Screen[] = [
         { label: 'Xem thống kê', goto: 'RPT-02' },
         { label: 'Làm mới', variant: 'secondary', feedback: 'Đã làm mới bản xem trước. Số liệu minh họa vẫn hiển thị.' },
       ),
+      {
+        type: 'listGroup',
+        label: 'Trạng thái trong bản xem trước',
+        rows: [
+          { title: 'Lỗi tải, rỗng hoặc thiếu quyền', goto: 'RPT-04' },
+        ],
+      },
     ],
   },
   {
@@ -117,6 +124,12 @@ const screens: Screen[] = [
         variant: 'secondary',
         goto: 'RPT-03',
       }),
+      buttons({ label: 'Về trang chủ thống kê', variant: 'secondary', goto: 'RPT-01' }),
+      {
+        type: 'listGroup',
+        label: 'Trạng thái trong bản xem trước',
+        rows: [{ title: 'Khoảng ngày không hợp lệ hoặc lỗi tải', goto: 'RPT-04' }],
+      },
     ],
   },
   {

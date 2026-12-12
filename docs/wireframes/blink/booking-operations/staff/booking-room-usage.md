@@ -6,7 +6,7 @@
 > - **Trạng thái BE:** Đã có mã BE cho luồng mô tả.
 
 Phạm vi tài liệu: bàn giao trải nghiệm xem lịch sử sử dụng phòng.
-[Nghiệp vụ vận hành phòng](https://github.com/Nexlink-group/nexlink-blink-backend/blob/d6120b837a9bdc223558163381ff99cc6462dc7c/docs/product/business-rules/booking-operations/README.md)
+[Nghiệp vụ vận hành phòng](https://github.com/Nexlink-group/nexlink-blink-backend/blob/b686db3134b1f7452e74bf17952cda0fc50e6efc/docs/product/business-rules/booking-operations/README.md)
 
 **[CHƯA TRIỂN KHAI BACKEND — CẦN PHÂN TÍCH LẠI]** Thao tác gửi yêu cầu
 thanh toán riêng khi khách đang sử dụng phòng. Check-out đã tạo hóa đơn chờ

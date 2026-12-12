@@ -25,4 +25,4 @@ Xác nhận thay đổi và tải lại chi tiết sau khi lưu.
    Các ràng buộc khóa tài khoản và gỡ vai trò Admin cuối cùng áp dụng
    theo tài liệu Admin Safety.
 
-[Tài liệu đối chiếu](https://github.com/Nexlink-group/nexlink-blink-backend/blob/d6120b837a9bdc223558163381ff99cc6462dc7c/docs/api/client/reference/rbac.md)
+[Tài liệu đối chiếu](https://github.com/Nexlink-group/nexlink-blink-backend/blob/b686db3134b1f7452e74bf17952cda0fc50e6efc/docs/api/client/reference/rbac.md)

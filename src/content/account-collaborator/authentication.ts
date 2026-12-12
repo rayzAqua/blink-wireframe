@@ -84,6 +84,10 @@ export const phoneEntry = flow(
         input('Mã OTP'),
         submit('Xác minh', 'AUTH-05', 'Mã OTP'),
         act('Đổi số', 'AUTH-01'),
+        menu(
+          { title: 'Bản bàn giao · Xác nhận đủ 18 tuổi trên ứng dụng', goto: 'age-eligibility-registration/AGE-APP-OTP' },
+          { title: 'Bản bàn giao · Xác nhận đủ 18 tuổi trên Blink Web', goto: 'age-eligibility-registration/AGE-WEB-OTP' },
+        ),
       ],
     },
     {
@@ -202,6 +206,8 @@ export const phoneEntry = flow(
         menu(
           { title: 'Phiên hợp lệ · Mở nơi làm việc', goto: 'AUTH-06' },
           { title: 'Phiên hợp lệ · Tiếp tục từ QR Ánh Sao', goto: 'collaborator-registration/CTV-12' },
+          { title: 'Bản bàn giao · Tài khoản chưa xác nhận đủ 18 tuổi', description: 'Xem bước xác nhận cho phiên hiện hữu trên ứng dụng', goto: 'age-eligibility-reverification/AGE-RECHECK' },
+          { title: 'Bản bàn giao · Xác nhận độ tuổi cho phiên Blink Web', goto: 'age-eligibility-reverification/AGE-WEB-RECHECK' },
           { title: 'Cần xác nhận chính sách mới', description: 'Giữ đích đang chờ', goto: consent },
           { title: 'Tiếp tục đăng ký CTV không kèm quán', goto: 'collaborator-registration/CTV-03' },
           { title: 'Tiếp tục danh bạ sau xác thực', goto: 'collaborator-customer-contacts/CONT-01' },
@@ -236,6 +242,8 @@ export const phoneEntry = flow(
         menu(
           { title: 'Số đã có tài khoản · Xác nhận mật khẩu hiện tại', goto: 'AUTH-14' },
           { title: 'Số mới · Tạo mật khẩu', goto: 'AUTH-05' },
+          { title: 'Bản bàn giao · Số mới đã xác minh trên ứng dụng', description: 'Mở bước hoàn tất đăng ký có xác nhận tuổi', goto: 'age-eligibility-registration/AGE-APP-COMPLETE' },
+          { title: 'Bản bàn giao · Số mới đã xác minh trên Blink Web', goto: 'age-eligibility-registration/AGE-WEB-COMPLETE' },
         ),
       ],
     },

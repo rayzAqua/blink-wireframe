@@ -8,12 +8,12 @@
 
 ## 1. Mục đích
 
-Tài liệu này chuyển thiết kế nghiệp vụ đã duyệt thành các màn hình và thao tác dễ
-hiểu để Figma Designer dựng giao diện mà không cần đọc mã Backend.
+Tài liệu này chuyển thiết kế nghiệp vụ đã duyệt thành các màn hình và thao tác
+dễ hiểu để Figma Designer dựng giao diện mà không cần đọc mã Backend.
 
 Tài liệu không quyết định màu sắc, phông chữ hoặc phong cách hình ảnh. Tài liệu
-chỉ trả lời: ai đang thao tác, đang ở đâu, nhìn thấy gì, được bấm gì và sau đó đi
-đến đâu.
+chỉ trả lời: ai đang thao tác, đang ở đâu, nhìn thấy gì, được bấm gì và sau đó
+đi đến đâu.
 
 ## 2. Chú thích nơi hiển thị
 
@@ -46,8 +46,8 @@ Ai được bấm nút nào xem bảng ở mục 5.
 
 - Mọi trạng thái dùng cách gọi thân thiện: **Chờ xác nhận**, **Đã xác nhận**,
   **Đang sử dụng**, **Hoàn tất**, **Đã huỷ**. Không hiển thị tên kỹ thuật.
-- Một phòng có thể bán nhiều khung giờ trong ngày. Khi xem lịch phải thấy rõ phòng
-  đã có đơn vào những giờ nào.
+- Một phòng có thể bán nhiều khung giờ trong ngày. Khi xem lịch phải thấy rõ
+  phòng đã có đơn vào những giờ nào.
 - Mọi giờ trong đơn là **giờ dự kiến**. Khách có thể đến sớm, muộn hoặc chơi quá
   giờ. Chỉ giờ mở phòng và giờ kết thúc thực tế mới dùng để tính tiền sau này.
 - Giờ bắt đầu hiển thị là **giờ vào dự kiến**, giờ kết thúc hiển thị là **giờ ra
@@ -107,8 +107,8 @@ Phòng đang có khách khác → Chọn/chuyển sang phòng phù hợp trướ
 
 Booking chờ xác nhận hết hạn thì tự huỷ. Booking/Hotline đã xác nhận mà khách
 quá hạn đến cũng có thể tự huỷ. Hotline không có hạn chờ xác nhận; đây là hai
-loại thời hạn khác nhau. Việc mở Booking chưa xác nhận theo công tắc hiện có
-vẫn tuân thủ cảnh báo và quyền ở mục 7.6, không áp dụng cho Hotline mới.
+loại thời hạn khác nhau. Việc mở Booking chưa xác nhận theo công tắc hiện có vẫn
+tuân thủ cảnh báo và quyền ở mục 7.6, không áp dụng cho Hotline mới.
 
 ## 7. Màn hình
 
@@ -139,40 +139,41 @@ phòng.
 - Với Hotline (BBN-115): bấm "Tạo đơn" → màn thành công, trạng thái **Đã xác
   nhận**, có phòng và giờ vào dự kiến, nút **Xem chi tiết đơn**. Không có QR,
   link chia sẻ, mã check-in hoặc đồng hồ chờ xác nhận. Khách đến thì mở đơn để
-  nhận phòng; chưa mở phòng ngay lúc tạo. Toàn bộ thao tác này ở APP/PWA,
-  không có bước web công khai dành cho khách Hotline.
+  nhận phòng; chưa mở phòng ngay lúc tạo. Toàn bộ thao tác này ở APP/PWA, không
+  có bước web công khai dành cho khách Hotline.
 - Đổi giờ hoặc thời lượng → danh sách phòng trống tự tải lại.
 
-**Lỗi có thể thử lại:** phòng vừa bị người khác đặt ("Phòng vừa có người đặt, chọn
-phòng khác"), giờ vào đã qua hoặc quá giới hạn 3 ngày.
+**Lỗi có thể thử lại:** phòng vừa bị người khác đặt ("Phòng vừa có người đặt,
+chọn phòng khác"), giờ vào đã qua hoặc quá giới hạn 3 ngày.
 
 ### 7.2. Chia sẻ link xác nhận
 
 **Nơi hiển thị:** 📱 FLUTTER APP và 🖥️ REACT PWA.
 
 **Nội dung hiển thị:** tóm tắt đơn (phòng, giờ vào, giờ ra dự kiến, tên khách);
-lời nhắc "Nếu khách không xác nhận, đơn sẽ tự huỷ sau X phút"; link xác nhận; mã QR.
+lời nhắc "Nếu khách không xác nhận, đơn sẽ tự huỷ sau X phút"; link xác nhận; mã
+QR.
 
-**Thao tác:** Sao chép link, Chia sẻ (qua ứng dụng nhắn tin của điện thoại), Hiện QR
-cho khách quét. Nút "Xong" quay về chi tiết đơn.
+**Thao tác:** Sao chép link, Chia sẻ (qua ứng dụng nhắn tin của điện thoại),
+Hiện QR cho khách quét. Nút "Xong" quay về chi tiết đơn.
 
 **Ghi chú:** hệ thống không tự gửi tin nhắn cho khách; nhân viên tự chia sẻ.
 
 #### Chia sẻ lại hoặc cấp link mới
 
-- **Chia sẻ lại:** Mở link xác nhận còn hiệu lực của đơn để sao chép,
-  chia sẻ hoặc hiện QR. Thao tác này giữ nguyên link đang dùng.
-- **Cấp lại:** Chỉ hiện khi backend trả thao tác cấp lại cho đơn
-  đặt thường. Hộp xác nhận báo link và QR cũ sẽ mất hiệu lực. Hạn
-  xác nhận và thời gian giữ phòng vẫn theo đơn hiện tại.
-- Sau khi cấp thành công, hiện link và QR mới để nhân viên gửi lại
-  cho khách. Nếu kết quả gửi chưa rõ do lỗi mạng, thử lại cùng yêu
-  cầu. Nếu đơn đã hết hạn hoặc kết thúc, tải lại chi tiết và hiện
-  trạng thái hiện tại.
+- **Chia sẻ lại:** Mở link xác nhận còn hiệu lực của đơn để sao chép, chia sẻ
+  hoặc hiện QR. Thao tác này giữ nguyên link đang dùng.
+- **Cấp lại:** Chỉ hiện khi backend trả thao tác cấp lại cho đơn đặt thường. Hộp
+  xác nhận báo link và QR cũ sẽ mất hiệu lực. Hạn xác nhận và thời gian giữ
+  phòng vẫn theo đơn hiện tại.
+- Sau khi cấp thành công, hiện link và QR mới để nhân viên gửi lại cho khách.
+  Nếu kết quả gửi chưa rõ do lỗi mạng, thử lại cùng yêu cầu. Nếu đơn đã hết hạn
+  hoặc kết thúc, tải lại chi tiết và hiện trạng thái hiện tại.
 
 [Hợp đồng cấp lại link][booking-link-rotation].
 
-[booking-link-rotation]: https://github.com/Nexlink-group/nexlink-blink-backend/blob/d6120b837a9bdc223558163381ff99cc6462dc7c/docs/api/client/reference/bookings.md#bbn-115-phân-biệt-xác-nhận-đặt-nhanh-và-cấp-lại-link
+[booking-link-rotation]:
+  https://github.com/Nexlink-group/nexlink-blink-backend/blob/b686db3134b1f7452e74bf17952cda0fc50e6efc/docs/api/client/reference/bookings.md#bbn-115-phân-biệt-xác-nhận-đặt-nhanh-và-cấp-lại-link
 
 ### 7.3. Trang xác nhận của khách
 
@@ -180,27 +181,26 @@ cho khách quét. Nút "Xong" quay về chi tiết đơn.
 
 **Cách vào:** khách mở link do nhân viên gửi. Không cần đăng nhập.
 
-**Nội dung hiển thị:** tên quán, tên và ảnh phòng, ngày giờ, tên khách (rút gọn),
-một nút lớn "Xác nhận đặt phòng". Không hiển thị số điện thoại, ghi chú nội bộ hay
-tên nhân viên. Sau khi xác nhận, trang nhắc khách giờ nhận phòng cuối cùng (ví dụ
-"Vui lòng đến trước 20:00, quá giờ này đơn sẽ tự huỷ").
+**Nội dung hiển thị:** tên quán, tên và ảnh phòng, ngày giờ, tên khách (rút
+gọn), một nút lớn "Xác nhận đặt phòng". Không hiển thị số điện thoại, ghi chú
+nội bộ hay tên nhân viên. Sau khi xác nhận, trang nhắc khách giờ nhận phòng cuối
+cùng (ví dụ "Vui lòng đến trước 20:00, quá giờ này đơn sẽ tự huỷ").
 
-**Thẻ Booking:** Khi API trả thông tin Booking, hiện nhãn **Booking**,
-biệt danh và ảnh công việc đã ghi nhận trên đơn. Dùng nhãn **Booking**
-và ảnh thay thế cho trường thiếu hoặc bị che theo phản hồi. Chỉ hiện
-thông tin công việc mà API trả cho trang công khai.
+**Thẻ Booking:** Khi API trả thông tin Booking, hiện nhãn **Booking**, biệt danh
+và ảnh công việc đã ghi nhận trên đơn. Dùng nhãn **Booking** và ảnh thay thế cho
+trường thiếu hoặc bị che theo phản hồi. Chỉ hiện thông tin công việc mà API trả
+cho trang công khai.
 
 **Kết quả:**
 
-- Xác nhận thành công: thông báo "Đã xác nhận" kèm mã check-in 6 ký tự để khách đưa
-  khi đến quán.
+- Xác nhận thành công: thông báo "Đã xác nhận" kèm mã check-in 6 ký tự để khách
+  đưa khi đến quán.
 - Bấm lặp lại: vẫn hiện "Đã xác nhận", không tạo thêm gì.
 - Link hết hạn, đơn đã mở phòng hoặc đã bị huỷ: nói rõ "Link đã hết hạn, vui
-  lòng liên hệ nhân
-  viên đặt phòng".
+  lòng liên hệ nhân viên đặt phòng".
 
-**[CHƯA TRIỂN KHAI BACKEND — CẦN PHÂN TÍCH LẠI]** Trang xác nhận riêng cho
-đơn tạo từ lời mời quà. Hiện dùng trang xác nhận đặt phòng cho đơn thường.
+**[CHƯA TRIỂN KHAI BACKEND — CẦN PHÂN TÍCH LẠI]** Trang xác nhận riêng cho đơn
+tạo từ lời mời quà. Hiện dùng trang xác nhận đặt phòng cho đơn thường.
 
 ### 7.4. Lịch phòng và danh sách đơn
 
@@ -209,32 +209,33 @@ quyền xem đơn.
 
 **Nội dung hiển thị:**
 
-- Hai cách xem: **Theo phòng** (mỗi phòng một dòng thời gian, thấy các khung giờ đã
-  đặt trong 3 ngày) và **Danh sách đơn** (lọc theo trạng thái, ngày, tìm theo tên
-  hoặc mã).
+- Hai cách xem: **Theo phòng** (mỗi phòng một dòng thời gian, thấy các khung giờ
+  đã đặt trong 3 ngày) và **Danh sách đơn** (lọc theo trạng thái, ngày, tìm theo
+  tên hoặc mã).
 - Mỗi đơn hiển thị: trạng thái, phòng, giờ vào và giờ ra dự kiến, tên khách, số
   khách.
 - Các nhãn đặc biệt:
   - **Quá giờ X phút** cho đơn Đang sử dụng đã vượt giờ ra dự kiến.
   - **Phòng được giữ đến HH:mm** cho đơn Đang sử dụng.
-  - **Tự huỷ nếu chưa mở phòng lúc HH:mm** cho đơn Đã xác nhận (giờ nhận phòng cuối
-    cùng). Đơn bị huỷ vì quá giờ hiển thị **Đã huỷ tự động (khách không đến)**.
-  - **Có nguy cơ trùng với đơn HH:mm** khi hệ thống không thể giữ thêm phòng vì đã
-    có đơn sau. Đây là cảnh báo để TableHost chuẩn bị chuyển phòng.
+  - **Tự huỷ nếu chưa mở phòng lúc HH:mm** cho đơn Đã xác nhận (giờ nhận phòng
+    cuối cùng). Đơn bị huỷ vì quá giờ hiển thị **Đã huỷ tự động (khách không
+    đến)**.
+  - **Có nguy cơ trùng với đơn HH:mm** khi hệ thống không thể giữ thêm phòng vì
+    đã có đơn sau. Đây là cảnh báo để TableHost chuẩn bị chuyển phòng.
   - **Mở khi khách chưa xác nhận** trên đơn đã được mở phòng từ Chờ xác nhận.
 - Với phòng đang quá giờ, lịch hiển thị rõ khung giờ sau đó còn trống từ lúc nào
   (kèm ghi chú "chưa chắc chắn" nếu khách vẫn đang sử dụng).
 
-**Thao tác:** bấm một đơn để vào chi tiết; bấm một phòng trống để tạo đơn hoặc mở
-phòng cho khách vãng lai (nếu có quyền).
+**Thao tác:** bấm một đơn để vào chi tiết; bấm một phòng trống để tạo đơn hoặc
+mở phòng cho khách vãng lai (nếu có quyền).
 
 ### 7.5. Chi tiết đơn
 
 **Nơi hiển thị:** 📱 FLUTTER APP và 🖥️ REACT PWA.
 
-**Nội dung hiển thị:** trạng thái, phòng, giờ vào dự kiến, giờ ra dự kiến, giờ mở
-phòng thực tế và người mở phòng (khi có), tên và số điện thoại khách, số khách,
-ghi chú, người tạo đơn, lịch sử thao tác.
+**Nội dung hiển thị:** trạng thái, phòng, giờ vào dự kiến, giờ ra dự kiến, giờ
+mở phòng thực tế và người mở phòng (khi có), tên và số điện thoại khách, số
+khách, ghi chú, người tạo đơn, lịch sử thao tác.
 
 **Các nút theo trạng thái** (chỉ hiện nút người đó được phép bấm):
 
@@ -245,9 +246,9 @@ ghi chú, người tạo đơn, lịch sử thao tác.
 | Đang sử dụng     | Gắn nhãn, Chuyển phòng, Kết thúc phòng                                                                              |
 | Hoàn tất, Đã huỷ | Chỉ xem                                                                                                             |
 
-**Đổi lịch:** màn con cho phép đổi giờ vào, thời lượng và phòng. Đơn Đã xác nhận đổi
-lịch vẫn là Đã xác nhận; khách không phải xác nhận lại. Phòng và khung giờ trống
-được kiểm tra lại trước khi lưu.
+**Đổi lịch:** màn con cho phép đổi giờ vào, thời lượng và phòng. Đơn Đã xác nhận
+đổi lịch vẫn là Đã xác nhận; khách không phải xác nhận lại. Phòng và khung giờ
+trống được kiểm tra lại trước khi lưu.
 
 ### 7.6. Mở phòng cho khách đã đặt
 
@@ -262,20 +263,19 @@ Y?". Bấm "Mở phòng" → đơn chuyển Đang sử dụng và giờ mở ph�
 
 **Trường hợp đơn Chờ xác nhận** (khách chưa bấm link):
 
-- Nếu quán **đã bật** cho mở phòng khi khách chưa xác nhận: hiển thị cảnh báo nổi
-  bật "Khách chưa xác nhận đơn. Thao tác này sẽ mở phòng và không thể hoàn tác."
-  với nút "Vẫn mở phòng" và "Quay lại". Chọn "Vẫn mở phòng" mới tiếp tục.
+- Nếu quán **đã bật** cho mở phòng khi khách chưa xác nhận: hiển thị cảnh báo
+  nổi bật "Khách chưa xác nhận đơn. Thao tác này sẽ mở phòng và không thể hoàn
+  tác." với nút "Vẫn mở phòng" và "Quay lại". Chọn "Vẫn mở phòng" mới tiếp tục.
 - Nếu quán **tắt**: hiển thị "Quán yêu cầu khách xác nhận trước khi mở phòng."
-  Hướng dẫn khách xác nhận bằng link còn hiệu lực. Nếu là đơn đặt nhanh,
-  hướng dẫn liên hệ Thu ngân đang trực.
+  Hướng dẫn khách xác nhận bằng link còn hiệu lực. Nếu là đơn đặt nhanh, hướng
+  dẫn liên hệ Thu ngân đang trực.
 
 **Khách đến sớm hoặc muộn:** đến sớm, nếu phòng trống thì mở được ngay. Đến muộn
-trong hạn nhận phòng thì vẫn mở được. Giờ ra dự kiến và giờ giữ phòng có thể
-dời theo số phút đến muộn nếu không trùng lịch kế tiếp. Nếu trùng, vẫn mở
-phòng với hai mốc giờ được giữ nguyên.
-Nếu đã quá giờ nhận phòng cuối cùng, đơn đã tự huỷ và hiển thị "Đơn đã hết hạn nhận
-phòng. Có thể mở phòng cho khách vãng lai nếu phòng còn trống." kèm nút "Khách vãng
-lai".
+trong hạn nhận phòng thì vẫn mở được. Giờ ra dự kiến và giờ giữ phòng có thể dời
+theo số phút đến muộn nếu không trùng lịch kế tiếp. Nếu trùng, vẫn mở phòng với
+hai mốc giờ được giữ nguyên. Nếu đã quá giờ nhận phòng cuối cùng, đơn đã tự huỷ
+và hiển thị "Đơn đã hết hạn nhận phòng. Có thể mở phòng cho khách vãng lai nếu
+phòng còn trống." kèm nút "Khách vãng lai".
 
 **Khi phòng đang có khách khác:** xem màn 7.8.
 
@@ -286,12 +286,12 @@ ngân, quản lý.
 
 **Cách vào:** nút "Khách vãng lai" hoặc bấm vào một phòng trống trên lịch phòng.
 
-**Nội dung nhập:** chọn một phòng trống (ngay lúc này), số khách, thời lượng dự kiến
-(mặc định 4 giờ), ghi chú. Tên và số điện thoại tùy chọn. Nếu bỏ trống tên,
+**Nội dung nhập:** chọn một phòng trống (ngay lúc này), số khách, thời lượng dự
+kiến (mặc định 4 giờ), ghi chú. Tên và số điện thoại tùy chọn. Nếu bỏ trống tên,
 đơn hiển thị “Khách vãng lai”.
 
-**Kết quả:** bấm "Mở phòng" → đơn **Đang sử dụng** bắt đầu từ lúc bấm. Hiển thị phòng và
-giờ ra dự kiến. Người có quyền có thể thêm món ngay từ đơn vừa tạo.
+**Kết quả:** bấm "Mở phòng" → đơn **Đang sử dụng** bắt đầu từ lúc bấm. Hiển thị
+phòng và giờ ra dự kiến. Người có quyền có thể thêm món ngay từ đơn vừa tạo.
 
 **Lỗi:** phòng đang có khách hoặc có đơn đặt sắp đến ("Phòng 101 đã có đơn lúc
 19:00, chọn thời lượng ngắn hơn hoặc phòng khác").
@@ -300,45 +300,46 @@ giờ ra dự kiến. Người có quyền có thể thêm món ngay từ đơn 
 
 **Nơi hiển thị:** 📱 FLUTTER APP và 🖥️ REACT PWA.
 
-**Cách vào:** khi mở phòng cho đơn B mà phòng vẫn còn khách của đơn A đang sử dụng (hoặc
-khi chuyển một đơn vào phòng đó).
+**Cách vào:** khi mở phòng cho đơn B mà phòng vẫn còn khách của đơn A đang sử
+dụng (hoặc khi chuyển một đơn vào phòng đó).
 
-**Nội dung hiển thị:** "Phòng 101 đang có khách (đơn A, giờ ra dự kiến 21:00, quá
-giờ 20 phút)", tóm tắt hai đơn A và B.
+**Nội dung hiển thị:** "Phòng 101 đang có khách (đơn A, giờ ra dự kiến 21:00,
+quá giờ 20 phút)", tóm tắt hai đơn A và B.
 
 **Hai hướng xử lý** (hai nút):
 
-1. **Chuyển đơn đang chờ sang phòng trống khác:** mở danh sách phòng trống ngay lúc
-   này và chuyển đơn B (xem 7.9).
-2. **Mời khách đang sử dụng đổi phòng:** mở danh sách phòng trống và chuyển đơn A sang
-   phòng khác để dành phòng cho đơn B.
+1. **Chuyển đơn đang chờ sang phòng trống khác:** mở danh sách phòng trống ngay
+   lúc này và chuyển đơn B (xem 7.9).
+2. **Mời khách đang sử dụng đổi phòng:** mở danh sách phòng trống và chuyển đơn
+   A sang phòng khác để dành phòng cho đơn B.
 
-Không có nút "ép khách ra". Nếu không còn phòng trống nào, hiển thị "Hiện không còn
-phòng trống, vui lòng chờ hoặc huỷ đơn" và cho phép huỷ đơn B kèm lý do.
+Không có nút "ép khách ra". Nếu không còn phòng trống nào, hiển thị "Hiện không
+còn phòng trống, vui lòng chờ hoặc huỷ đơn" và cho phép huỷ đơn B kèm lý do.
 
 ### 7.9. Chuyển phòng
 
 **Nơi hiển thị:** 📱 FLUTTER APP và 🖥️ REACT PWA. **Người dùng:** TableHost, thu
 ngân, quản lý.
 
-**Nội dung hiển thị:** đơn đang chuyển, phòng hiện tại, danh sách phòng trống kèm
-sức chứa. Với đơn Đang sử dụng, danh sách là các phòng trống từ bây giờ.
+**Nội dung hiển thị:** đơn đang chuyển, phòng hiện tại, danh sách phòng trống
+kèm sức chứa. Với đơn Đang sử dụng, danh sách là các phòng trống từ bây giờ.
 
-**Thao tác:** chọn phòng → hộp xác nhận "Chuyển đơn của khách Y từ phòng 101 sang
-phòng 102?" → chọn lý do bắt buộc, nhập ghi chú nếu cần → bấm "Chuyển phòng".
+**Thao tác:** chọn phòng → hộp xác nhận "Chuyển đơn của khách Y từ phòng 101
+sang phòng 102?" → chọn lý do bắt buộc, nhập ghi chú nếu cần → bấm "Chuyển
+phòng".
 
 **Kết quả:**
 
-- Toàn bộ thông tin đơn giữ nguyên, giờ ra dự kiến không đổi. Với đơn Đang sử dụng,
-  đồng hồ tính giờ tiếp tục không gián đoạn.
-- Lịch giữ của đơn được giải phóng khỏi phòng cũ. Tình trạng phòng cũ được
-  tính lại theo các đơn còn hiệu lực.
-- Lịch sử đơn ghi phòng cũ, phòng mới, người chuyển, giờ chuyển và lý do.
-  Đơn đang sử dụng cũng đóng đoạn chơi ở phòng cũ và mở đoạn mới cùng lúc.
+- Toàn bộ thông tin đơn giữ nguyên, giờ ra dự kiến không đổi. Với đơn Đang sử
+  dụng, đồng hồ tính giờ tiếp tục không gián đoạn.
+- Lịch giữ của đơn được giải phóng khỏi phòng cũ. Tình trạng phòng cũ được tính
+  lại theo các đơn còn hiệu lực.
+- Lịch sử đơn ghi phòng cũ, phòng mới, người chuyển, giờ chuyển và lý do. Đơn
+  đang sử dụng cũng đóng đoạn chơi ở phòng cũ và mở đoạn mới cùng lúc.
   [Lịch sử sử dụng phòng](../../booking-operations/staff/booking-room-usage.md)
 
-**Lỗi có thể thử lại:** phòng đích vừa có người đặt ("Phòng vừa có đơn khác, chọn
-phòng khác").
+**Lỗi có thể thử lại:** phòng đích vừa có người đặt ("Phòng vừa có đơn khác,
+chọn phòng khác").
 
 ### 7.10. Kết thúc phòng (check-out)
 
@@ -347,29 +348,30 @@ lý.
 
 **Cách vào:** nút "Kết thúc phòng" ở chi tiết đơn Đang sử dụng.
 
-**Nội dung hiển thị:** hộp xác nhận "Kết thúc phòng 101? Thao tác này không thể hoàn
-tác." kèm giờ mở phòng, giờ kết thúc (bây giờ) và tổng thời gian đã dùng.
+**Nội dung hiển thị:** hộp xác nhận "Kết thúc phòng 101? Thao tác này không thể
+hoàn tác." kèm giờ mở phòng, giờ kết thúc (bây giờ) và tổng thời gian đã dùng.
 
 **Kết quả:** đơn chuyển **Hoàn tất**, giải phóng phòng và tạo hóa đơn chờ chốt.
-Nếu còn món đã gọi chưa xử lý, báo người dùng xử lý món trước khi kết thúc.
-Tại cơ sở đủ điều kiện và đang kết nối Max360, check-out vẫn tiếp tục và Max360
-quản lý trạng thái món. [Chốt hóa đơn](../../../cashier/cashier-and-payment/cashier/bill-settlement.md)
+Nếu còn món đã gọi chưa xử lý, báo người dùng xử lý món trước khi kết thúc. Tại
+cơ sở đủ điều kiện và đang kết nối Max360, check-out vẫn tiếp tục và Max360 quản
+lý trạng thái món.
+[Chốt hóa đơn](../../../cashier/cashier-and-payment/cashier/bill-settlement.md)
 
 ### 7.11. Huỷ đơn
 
 **Nơi hiển thị:** 📱 FLUTTER APP và 🖥️ REACT PWA.
 
-**Nội dung hiển thị:** danh sách lý do (Khách không đến, Khách đổi ý, Nhập nhầm, Lý
-do khác) và ô ghi chú. Bắt buộc chọn lý do.
+**Nội dung hiển thị:** danh sách lý do (Khách không đến, Khách đổi ý, Nhập nhầm,
+Lý do khác) và ô ghi chú. Bắt buộc chọn lý do.
 
 **Kết quả:** đơn chuyển **Đã huỷ**, trả lịch giữ, vô hiệu link và xóa mã
-check-in nếu có. Tình trạng phòng được tính lại theo các đơn còn hiệu lực.
-Chỉ huỷ được đơn Chờ xác nhận và Đã xác nhận.
+check-in nếu có. Tình trạng phòng được tính lại theo các đơn còn hiệu lực. Chỉ
+huỷ được đơn Chờ xác nhận và Đã xác nhận.
 
 ### 7.12. Cấu hình đặt phòng
 
-**Nơi hiển thị:** 📱 FLUTTER APP và 🖥️ REACT PWA. **Người dùng:** Owner, Manager và
-Vice khi được cấp quyền.
+**Nơi hiển thị:** 📱 FLUTTER APP và 🖥️ REACT PWA. **Người dùng:** Owner, Manager
+và Vice khi được cấp quyền.
 
 **Nội dung hiển thị và nhập:**
 
@@ -381,21 +383,22 @@ Vice khi được cấp quyền.
 báo tải lại trước khi sửa tiếp. Giờ chờ khách đến muộn áp dụng theo nguồn đơn:
 10 phút với CTV, 30 phút với các nguồn còn lại, trong thời gian giữ phòng. CTV
 có thể chọn “Đợi khách” một lần để cộng 30 phút trong giới hạn giữ phòng.
-[Lịch đặt phòng và khoảng đệm](https://github.com/Nexlink-group/nexlink-blink-backend/blob/d6120b837a9bdc223558163381ff99cc6462dc7c/docs/product/business-rules/booking-creation/scheduling.md)
+[Lịch đặt phòng và khoảng đệm](https://github.com/Nexlink-group/nexlink-blink-backend/blob/b686db3134b1f7452e74bf17952cda0fc50e6efc/docs/product/business-rules/booking-creation/scheduling.md)
 
 ## 8. Cảnh báo trong lịch và chi tiết đơn
 
-Hiển thị cảnh báo quá giờ, nguy cơ trùng và kết quả tự huỷ trên lịch và chi
-tiết đơn. Khi Max360 mở phòng hợp lệ trùng lịch, đánh dấu những đơn bị ảnh
-hưởng để nhân sự xử lý bằng chuyển hoặc giải phóng phòng. Người tạo đơn và quản
-lý nhận thông báo. [Nghiệp vụ thông báo](https://github.com/Nexlink-group/nexlink-blink-backend/blob/d6120b837a9bdc223558163381ff99cc6462dc7c/docs/product/business-rules/notifications/README.md)
+Hiển thị cảnh báo quá giờ, nguy cơ trùng và kết quả tự huỷ trên lịch và chi tiết
+đơn. Khi Max360 mở phòng hợp lệ trùng lịch, đánh dấu những đơn bị ảnh hưởng để
+nhân sự xử lý bằng chuyển hoặc giải phóng phòng. Người tạo đơn và quản lý nhận
+thông báo.
+[Nghiệp vụ thông báo](https://github.com/Nexlink-group/nexlink-blink-backend/blob/b686db3134b1f7452e74bf17952cda0fc50e6efc/docs/product/business-rules/notifications/README.md)
 
 ## 9. Trường hợp cần Designer lưu ý
 
 - Màn chọn thời lượng phải thao tác nhanh bằng một ngón tay; mặc định phải rõ để
   nhân viên không phải chọn lại mỗi lần.
-- Cảnh báo "khách chưa xác nhận" phải nổi bật hơn hộp xác nhận thông thường, nhưng
-  không gây sợ hãi; mục tiêu là làm nhân viên dừng lại một nhịp.
+- Cảnh báo "khách chưa xác nhận" phải nổi bật hơn hộp xác nhận thông thường,
+  nhưng không gây sợ hãi; mục tiêu là làm nhân viên dừng lại một nhịp.
 - Phòng quá giờ và phòng có nguy cơ trùng cần nhìn thấy ngay trên lịch phòng mà
   không phải mở từng đơn.
 - Danh sách phòng trống khi chuyển phòng phải ưu tiên phòng đủ sức chứa và gần
@@ -405,6 +408,13 @@ lý nhận thông báo. [Nghiệp vụ thông báo](https://github.com/Nexlink-g
 
 ### Đính chính thao tác xác nhận — BBN-115
 
-- Trong app Flutter/React PWA của nhân sự: Booking thường chỉ có chia sẻ/gửi lại link. Khi gửi nhầm hoặc nghi bị lộ, người có quyền chọn cấp link mới; cảnh báo link cũ sẽ mất hiệu lực, hạn xác nhận không thay đổi. Không có nút xác nhận thay khách.
-- Trong giao diện Thu ngân có người đang trực: đặt nhanh hiển thị “Đang chờ cơ sở xác nhận”. Sau khi liên hệ CTV, người trực có thể xác nhận nếu thao tác được bật; đơn chuyển sang “Đã đặt”. BE sinh link xem thông tin đơn để CTV chia sẻ cho khách. Link không xác nhận lại và không mở phòng. Khách đến mới mở phòng.
+- Trong app Flutter/React PWA của nhân sự: Booking thường chỉ có chia sẻ/gửi lại
+  link. Khi gửi nhầm hoặc nghi bị lộ, người có quyền chọn cấp link mới; cảnh báo
+  link cũ sẽ mất hiệu lực, hạn xác nhận không thay đổi. Không có nút xác nhận
+  thay khách.
+- Trong giao diện Thu ngân có người đang trực: đặt nhanh hiển thị “Đang chờ cơ
+  sở xác nhận”. Sau khi liên hệ CTV, người trực có thể xác nhận nếu thao tác
+  được bật; đơn chuyển sang “Đã đặt”. BE sinh link xem thông tin đơn để CTV chia
+  sẻ cho khách. Link không xác nhận lại và không mở phòng. Khách đến mới mở
+  phòng.
 - Hotline đã xác nhận khi tạo; không hiển thị nút xác nhận hoặc cấp lại link.

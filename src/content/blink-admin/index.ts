@@ -1,4 +1,5 @@
 import type { Flow } from '../../domain/types.ts';
+import { subscriptionRequestsAdmin } from '../karaoke-owner/subscriptions-owner-management.ts';
 import { subscriptions } from './subscriptions.ts';
 import { authAdminSettings } from './auth-admin-settings.ts';
 import { authPolicyRollout } from './auth-policy-rollout.ts';
@@ -17,9 +18,15 @@ import { adminSafety } from './admin-safety.ts';
 import { adminCompletion } from './admin-completion.ts';
 import { businessPostReview } from './business-post-review.ts';
 
+import { c1FeatureSwitch } from './c1-feature-switch.ts';
+import { identityReview } from './identity-review.ts';
+
 export const adminFlows: Flow[] = [
   subscriptions,
+  subscriptionRequestsAdmin,
   authAdminSettings,
+  identityReview,
+  c1FeatureSwitch,
   authPolicyRollout,
   appReleaseNotifications,
   adminAudit,

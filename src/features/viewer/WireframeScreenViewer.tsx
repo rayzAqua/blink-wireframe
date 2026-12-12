@@ -347,7 +347,7 @@ export const WireframeScreenViewer: React.FC = () => {
       <DeviceFrame
         type={deviceType}
         title={`${activeScreen.id} • ${activeScreen.title}`}
-        url={env.simulatedUrl(activeFlow, activeScreen)}
+        url={activeScreen.previewUrl ?? env.simulatedUrl(activeFlow, activeScreen)}
       >
         {renderScreenMockup()}
       </DeviceFrame>

@@ -5,7 +5,7 @@
 > - **Mốc Git trước cập nhật:** 02/12/2026 (`2325de29`)
 > - **Trạng thái BE:** Đã có mã BE cho luồng mô tả.
 
-Thiết kế: [terminal-session-design.md](https://github.com/Nexlink-group/nexlink-blink-backend/blob/d6120b837a9bdc223558163381ff99cc6462dc7c/docs/initiatives/cashier-operation/terminal-session-design.md).
+Thiết kế: [terminal-session-design.md](https://github.com/Nexlink-group/nexlink-blink-backend/blob/b686db3134b1f7452e74bf17952cda0fc50e6efc/docs/initiatives/cashier-operation/terminal-session-design.md).
 Tài liệu chặng 1 mô tả đăng nhập và quản lý thiết bị. Backend đã hỗ trợ
 [vào ca và vận hành](cashier-operations.md).
 Thu ngân dùng máy tính hoặc tablet; không thiết kế màn Thu ngân trên Flutter.

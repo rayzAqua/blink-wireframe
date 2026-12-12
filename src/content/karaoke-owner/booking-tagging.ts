@@ -99,6 +99,13 @@ const screens: Screen[] = [
         { label: 'Lưu', goto: 'TAG-01' },
         { label: 'Huỷ', variant: 'secondary', goto: 'TAG-01' },
       ),
+      {
+        type: 'listGroup',
+        label: 'Trạng thái trong bản xem trước',
+        rows: [
+          { title: 'Lỗi khi lưu nhãn', goto: 'TAG-06' },
+        ],
+      },
     ],
   },
   {
@@ -156,7 +163,7 @@ const screens: Screen[] = [
     nextScreen: 'TAG-05',
     errorsOrOutcomes: [
       'Booking chỉ sửa nhãn đơn do lần làm việc hiện tại của mình tạo',
-      'TableHost chỉ sửa khi khách đang dùng phòng và mình tạo hoặc mở phòng',
+      'TableHost được gắn hoặc bỏ nhãn cho mọi đơn đang sử dụng trong cơ sở',
       'Lễ tân chỉ xem nhãn; đơn đã kết thúc hoặc đã huỷ chỉ hiển thị nhãn',
     ],
     layout: [
@@ -200,10 +207,11 @@ const screens: Screen[] = [
     nextScreen: 'TAG-04',
     errorsOrOutcomes: ['Không mở màn hình Admin Audit cho nhân sự cơ sở'],
     layout: [
-      bar('Đơn', true, ['search']),
+      bar('Đơn', true, [{ icon: 'search', label: 'Tìm đơn', focusField: 'Tìm đơn' }]),
+      { type: 'field', kind: 'input', label: 'Tìm đơn' },
       orderTabs(0),
       {
-        type: 'cardList',
+        type: 'cardList', filterField: 'Tìm đơn',
         items: [
           {
             icon: 'tag',
@@ -221,6 +229,13 @@ const screens: Screen[] = [
             tone: 'info',
             goto: 'TAG-04',
           },
+        ],
+      },
+      {
+        type: 'listGroup',
+        label: 'Trạng thái trong bản xem trước',
+        rows: [
+          { title: 'Xem trang xác nhận của khách', goto: 'TAG-07' },
         ],
       },
     ],

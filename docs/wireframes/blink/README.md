@@ -1,7 +1,7 @@
 # Wireframe Blink
 
 > - **Ngày tạo tài liệu:** 02/12/2026 (tệp mới trên nhánh)
-> - **Chỉnh sửa tài liệu:** 02/12/2026
+> - **Chỉnh sửa tài liệu:** 10/12/2026
 > - **Trạng thái BE:** Mục lục tra cứu. Trạng thái theo từng tài liệu được
 >   dẫn.
 
@@ -18,6 +18,9 @@ vai trò được mô tả trong tài liệu của màn hình.
 
 ## Đăng nhập và xác thực
 
+- [Xác nhận 18+ và hồ sơ danh tính (C6)](blink-age-eligibility/README.md)
+- [Xóa tài khoản (C6)](authentication/common/account-deletion.md)
+- [Nhóm CTV (C3)](collaborator-groups/README.md)
 - [BBN-101 — Wireframe global consent gate][auth-policy-reconsent]
 - [Khôi phục và đổi mật khẩu][password-recovery]
 - [Đăng nhập và đăng ký bằng số điện thoại][phone-entry]

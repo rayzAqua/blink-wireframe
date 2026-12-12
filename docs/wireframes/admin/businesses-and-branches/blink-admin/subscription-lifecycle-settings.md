@@ -19,4 +19,4 @@
 4. Nếu backend từ chối chọn gói, hoặc từ chối ngừng bán hoặc lưu trữ gói
    đang là gói rơi về, hiển thị lý do và giữ cấu hình hiện tại.
 
-[Tài liệu đối chiếu](https://github.com/Nexlink-group/nexlink-blink-backend/blob/d6120b837a9bdc223558163381ff99cc6462dc7c/docs/api/client/reference/subscriptions.md#gói-rơi-về)
+[Tài liệu đối chiếu](https://github.com/Nexlink-group/nexlink-blink-backend/blob/b686db3134b1f7452e74bf17952cda0fc50e6efc/docs/api/client/reference/subscriptions.md#gói-rơi-về)

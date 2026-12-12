@@ -48,6 +48,13 @@ const screens: Screen[] = [
         { label: 'Tiếp tục đặt bàn', goto: 'REG-02T', carryFields: [businessType], requiresSelection: { field: businessType, value: 'Đặt bàn' } },
         { label: 'Huỷ', variant: 'secondary', goto: 'account-home/ACC-01' },
       ),
+      {
+        type: 'listGroup',
+        label: 'Trạng thái trong bản xem trước',
+        rows: [
+          { title: 'Không đủ điều kiện đăng ký', goto: 'REG-05' },
+        ],
+      },
     ],
   },
   {
